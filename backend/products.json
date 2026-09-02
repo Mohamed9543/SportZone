@@ -1,0 +1,55 @@
+[
+  {
+    "_id": "prod_1766123707676_0vsoxbae8",
+    "id": "prod_1766123707676_0vsoxbae8",
+    "name": "ballon",
+    "description": "BIEN",
+    "shortDescription": "BIEN",
+    "price": 10,
+    "category": "Football",
+    "subcategory": "Ballons",
+    "sub": "Ballons",
+    "cat": "Football",
+    "stock": 149,
+    "isFeatured": false,
+    "images": [
+      {
+        "url": "/uploads/product-1766123707671-104283565.jpeg",
+        "alt": "ballon",
+        "filename": "product-1766123707671-104283565.jpeg"
+      }
+    ],
+    "createdAt": "2025-12-19T05:55:07.676Z",
+    "updatedAt": "2025-12-19T05:55:07.676Z",
+    "status": "active",
+    "rating": 4.5,
+    "reviewsCount": 0,
+    "reviews": 0,
+    "brand": "SportZone"
+  },
+  {
+    "_id": "prod_1766143921064_oepntw4w8",
+    "id": "prod_1766143921064_oepntw4w8",
+    "name": "Lunette",
+    "description": "waw",
+    "shortDescription": "waw...",
+    "price": 25,
+    "category": "Natation",
+    "subcategory": "Lunettes",
+    "stock": 100,
+    "isFeatured": true,
+    "images": [
+      {
+        "url": "/uploads/product-1766143921059-810381167.jpeg",
+        "alt": "Lunette",
+        "filename": "product-1766143921059-810381167.jpeg"
+      }
+    ],
+    "rating": 4.5,
+    "reviewsCount": 0,
+    "brand": "SportZone",
+    "status": "active",
+    "createdAt": "2025-12-19T11:32:01.064Z",
+    "updatedAt": "2025-12-19T11:32:01.064Z"
+  }
+]

@@ -1,0 +1,774 @@
+[
+  {
+    "_id": "1",
+    "id": "1",
+    "user": {
+      "_id": "user1",
+      "name": "Mohamed Ali",
+      "email": "mohamed@example.com"
+    },
+    "customer": "Mohamed Ali",
+    "phone": "+216 12 345 678",
+    "address": "Tunis, Centre Ville",
+    "products": [
+      {
+        "_id": "demo_1",
+        "name": "Haltères 10kg",
+        "price": 150,
+        "quantity": 1,
+        "image": "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=400&auto=format&fit=crop"
+      },
+      {
+        "_id": "demo_2",
+        "name": "Ballon Football",
+        "price": 80,
+        "quantity": 2,
+        "image": "https://images.unsplash.com/photo-1575361204480-aadea25e6e68?w=400&auto=format&fit=crop"
+      }
+    ],
+    "totalPrice": 310,
+    "status": "pending",
+    "paymentMethod": "cash",
+    "shippingAddress": "Tunis, Centre Ville",
+    "createdAt": "2024-01-15T10:30:00Z",
+    "updatedAt": "2024-01-15T10:30:00Z"
+  },
+  {
+    "_id": "2",
+    "id": "2",
+    "user": {
+      "_id": "user2",
+      "name": "Salma Ben Ahmed",
+      "email": "salma@example.com"
+    },
+    "customer": "Salma Ben Ahmed",
+    "phone": "+216 98 765 432",
+    "address": "Sousse, Sahline",
+    "products": [
+      {
+        "_id": "demo_3",
+        "name": "Lunettes Natation",
+        "price": 45,
+        "quantity": 1,
+        "image": "https://images.unsplash.com/photo-1560090995-01632a28895b?w=400&auto=format&fit=crop"
+      },
+      {
+        "_id": "demo_4",
+        "name": "Combinaison",
+        "price": 120,
+        "quantity": 1,
+        "image": "https://images.unsplash.com/photo-1542103749-8ef59b94f47e?w=400&auto=format&fit=crop"
+      }
+    ],
+    "totalPrice": 165,
+    "status": "delivered",
+    "paymentMethod": "credit_card",
+    "shippingAddress": "Sousse, Sahline",
+    "createdAt": "2024-01-14T14:20:00Z",
+    "updatedAt": "2024-01-15T16:45:00Z"
+  },
+  {
+    "_id": "3",
+    "id": "3",
+    "user": {
+      "_id": "user3",
+      "name": "Karim Jlassi",
+      "email": "karim@example.com"
+    },
+    "customer": "Karim Jlassi",
+    "phone": "+216 55 123 789",
+    "address": "Nabeul, Hammamet",
+    "products": [
+      {
+        "_id": "demo_5",
+        "name": "Banc Musculation",
+        "price": 350,
+        "quantity": 1,
+        "image": "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&auto=format&fit=crop"
+      },
+      {
+        "_id": "demo_6",
+        "name": "Barre Musculation",
+        "price": 90,
+        "quantity": 1,
+        "image": "https://images.unsplash.com/photo-1581009137042-c552e485697a?w=400&auto=format&fit=crop"
+      }
+    ],
+    "totalPrice": 440,
+    "status": "processing",
+    "paymentMethod": "cash",
+    "shippingAddress": "Nabeul, Hammamet",
+    "createdAt": "2024-01-13T09:15:00Z",
+    "updatedAt": "2024-01-14T11:30:00Z"
+  },
+  {
+    "_id": "order_1766003498153_u8oxuazit",
+    "id": "order_1766003498153_u8oxuazit",
+    "user": {
+      "_id": "dev_user_1766003498152",
+      "name": "Mohamed Neffati",
+      "email": "dev@example.com"
+    },
+    "customer": "Mohamed Neffati",
+    "phone": "+21629210727",
+    "address": "5 East 98th Street\n10029",
+    "city": "New York",
+    "postalCode": "10029",
+    "products": [
+      {
+        "_id": "prod_1766001133522_k5m77gr5k",
+        "name": "Lunette",
+        "price": 99.98,
+        "quantity": 1,
+        "image": "http://localhost:5000/uploads/product-1766001133511-413463483.jpeg"
+      }
+    ],
+    "itemsPrice": 99.98,
+    "taxPrice": 18.9962,
+    "shippingPrice": 10,
+    "totalPrice": 128.9762,
+    "status": "pending",
+    "paymentMethod": "cash",
+    "shippingAddress": {
+      "address": "5 East 98th Street\n10029",
+      "city": "New York",
+      "postalCode": "10029",
+      "country": "Tunisia"
+    },
+    "createdAt": "2025-12-17T20:31:38.153Z",
+    "updatedAt": "2025-12-17T20:31:38.153Z",
+    "isPaid": false,
+    "paidAt": null,
+    "isDelivered": false,
+    "deliveredAt": null
+  },
+  {
+    "_id": "order_1766003759728_4ukdxfg2q",
+    "id": "order_1766003759728_4ukdxfg2q",
+    "orderNumber": "CMD-03759710709",
+    "user": {
+      "_id": "dev_user_1766003759727",
+      "name": "Mohamed Neffati",
+      "email": "dev@example.com"
+    },
+    "customer": "Mohamed Neffati",
+    "phone": "+21629210727",
+    "email": "neffatimohamed3@gmail.com",
+    "address": "5 East 98th Street\n10029",
+    "city": "New York",
+    "postalCode": "10029",
+    "country": "Tunisia",
+    "products": [
+      {
+        "_id": "prod_1766001133522_k5m77gr5k",
+        "name": "Lunette",
+        "price": 99.98,
+        "quantity": 1,
+        "image": "http://localhost:5000/uploads/product-1766001133511-413463483.jpeg"
+      }
+    ],
+    "itemsPrice": 99.98,
+    "taxPrice": 18.9962,
+    "shippingPrice": 10,
+    "totalPrice": 128.9762,
+    "total": 128.9762,
+    "status": "shipped",
+    "paymentMethod": "cash",
+    "paymentDetails": null,
+    "shippingAddress": {
+      "address": "5 East 98th Street\n10029",
+      "city": "New York",
+      "postalCode": "10029",
+      "country": "Tunisia"
+    },
+    "createdAt": "2025-12-17T20:35:59.728Z",
+    "updatedAt": "2025-12-17T21:00:08.657Z",
+    "isPaid": false,
+    "paidAt": null,
+    "isDelivered": false,
+    "deliveredAt": null
+  },
+  {
+    "_id": "order_1766005886468_udgdi1286",
+    "id": "order_1766005886468_udgdi1286",
+    "orderNumber": "CMD-05886440065",
+    "user": {
+      "_id": "dev_user_1766005886466",
+      "name": "Mohamed Neffati",
+      "email": "dev@example.com"
+    },
+    "customer": "Mohamed Neffati",
+    "phone": "+21629210727",
+    "email": "neffatimohamed3@gmail.com",
+    "address": "5 East 98th Street\n10029",
+    "city": "New York",
+    "postalCode": "10029",
+    "country": "Tunisia",
+    "products": [
+      {
+        "_id": "prod_1766001133522_k5m77gr5k",
+        "name": "Lunette",
+        "price": 99.98,
+        "quantity": 1,
+        "image": "http://localhost:5000/uploads/product-1766001133511-413463483.jpeg"
+      }
+    ],
+    "itemsPrice": 99.98,
+    "taxPrice": 18.9962,
+    "shippingPrice": 10,
+    "totalPrice": 128.9762,
+    "total": 128.9762,
+    "status": "pending",
+    "paymentMethod": "cash",
+    "paymentDetails": null,
+    "shippingAddress": {
+      "address": "5 East 98th Street\n10029",
+      "city": "New York",
+      "postalCode": "10029",
+      "country": "Tunisia"
+    },
+    "createdAt": "2025-12-17T21:11:26.468Z",
+    "updatedAt": "2025-12-17T21:11:26.468Z",
+    "isPaid": false,
+    "paidAt": null,
+    "isDelivered": false,
+    "deliveredAt": null
+  },
+  {
+    "_id": "order_1766005952253_af2i6ybps",
+    "id": "order_1766005952253_af2i6ybps",
+    "orderNumber": "CMD-05952236651",
+    "user": {
+      "_id": "dev_user_1766005952252",
+      "name": "Mohamed Neffati",
+      "email": "dev@example.com"
+    },
+    "customer": "Mohamed Neffati",
+    "phone": "+21629210727",
+    "email": "neffatimohamed3@gmail.com",
+    "address": "5 East 98th Street\n10029",
+    "city": "New York",
+    "postalCode": "10029",
+    "country": "Tunisia",
+    "products": [
+      {
+        "_id": "prod_1766001133522_k5m77gr5k",
+        "name": "Lunette",
+        "price": 99.98,
+        "quantity": 1,
+        "image": "http://localhost:5000/uploads/product-1766001133511-413463483.jpeg"
+      }
+    ],
+    "itemsPrice": 99.98,
+    "taxPrice": 18.9962,
+    "shippingPrice": 10,
+    "totalPrice": 128.9762,
+    "total": 128.9762,
+    "status": "pending",
+    "paymentMethod": "cash",
+    "paymentDetails": null,
+    "shippingAddress": {
+      "address": "5 East 98th Street\n10029",
+      "city": "New York",
+      "postalCode": "10029",
+      "country": "Tunisia"
+    },
+    "createdAt": "2025-12-17T21:12:32.253Z",
+    "updatedAt": "2025-12-17T21:12:32.253Z",
+    "isPaid": false,
+    "paidAt": null,
+    "isDelivered": false,
+    "deliveredAt": null
+  },
+  {
+    "_id": "order_1766005998755_ts5wy83uu",
+    "id": "order_1766005998755_ts5wy83uu",
+    "orderNumber": "CMD-05998738466",
+    "user": {
+      "_id": "dev_user_1766005998754",
+      "name": "Mohamed Neffati",
+      "email": "dev@example.com"
+    },
+    "customer": "Mohamed Neffati",
+    "phone": "+21629210727",
+    "email": "neffatimohamed3@gmail.com",
+    "address": "5 East 98th Street\n10029",
+    "city": "New York",
+    "postalCode": "10029",
+    "country": "Tunisia",
+    "products": [
+      {
+        "_id": "prod_1766001133522_k5m77gr5k",
+        "name": "Lunette",
+        "price": 99.98,
+        "quantity": 1,
+        "image": "http://localhost:5000/uploads/product-1766001133511-413463483.jpeg"
+      }
+    ],
+    "itemsPrice": 99.98,
+    "taxPrice": 18.9962,
+    "shippingPrice": 10,
+    "totalPrice": 128.9762,
+    "total": 128.9762,
+    "status": "pending",
+    "paymentMethod": "cash",
+    "paymentDetails": null,
+    "shippingAddress": {
+      "address": "5 East 98th Street\n10029",
+      "city": "New York",
+      "postalCode": "10029",
+      "country": "Tunisia"
+    },
+    "createdAt": "2025-12-17T21:13:18.755Z",
+    "updatedAt": "2025-12-17T21:13:18.755Z",
+    "isPaid": false,
+    "paidAt": null,
+    "isDelivered": false,
+    "deliveredAt": null
+  },
+  {
+    "_id": "order_1766006172907_b6ex1n42z",
+    "id": "order_1766006172907_b6ex1n42z",
+    "orderNumber": "CMD-06172581217",
+    "user": {
+      "_id": "dev_user_1766006172907",
+      "name": "Mohamed Neffati",
+      "email": "dev@example.com"
+    },
+    "customer": "Mohamed Neffati",
+    "phone": "+21629210727",
+    "email": "neffatimohamed3@gmail.com",
+    "address": "5 East 98th Street\n10029",
+    "city": "New York",
+    "postalCode": "10029",
+    "country": "Tunisia",
+    "products": [
+      {
+        "_id": "prod_1766001133522_k5m77gr5k",
+        "name": "Lunette",
+        "price": 99.98,
+        "quantity": 1,
+        "image": "http://localhost:5000/uploads/product-1766001133511-413463483.jpeg"
+      }
+    ],
+    "itemsPrice": 99.98,
+    "taxPrice": 18.9962,
+    "shippingPrice": 10,
+    "totalPrice": 128.9762,
+    "total": 128.9762,
+    "status": "pending",
+    "paymentMethod": "cash",
+    "paymentDetails": null,
+    "shippingAddress": {
+      "address": "5 East 98th Street\n10029",
+      "city": "New York",
+      "postalCode": "10029",
+      "country": "Tunisia"
+    },
+    "createdAt": "2025-12-17T21:16:12.908Z",
+    "updatedAt": "2025-12-17T21:16:12.908Z",
+    "isPaid": false,
+    "paidAt": null,
+    "isDelivered": false,
+    "deliveredAt": null
+  },
+  {
+    "_id": "order_1766123596295_1yaznapfl",
+    "id": "order_1766123596295_1yaznapfl",
+    "orderNumber": "CMD-23595933872",
+    "user": {
+      "_id": "dev_user_1766123596295",
+      "name": "Mohamed Neffati",
+      "email": "dev@example.com"
+    },
+    "customer": "Mohamed Neffati",
+    "phone": "+21629210727",
+    "email": "neffatimohamed3@gmail.com",
+    "address": "5 East 98th Street\n10029",
+    "city": "New York",
+    "postalCode": "10029",
+    "country": "Tunisia",
+    "products": [
+      {
+        "_id": "prod_1766007481608_9qv5q3cv8",
+        "name": "Lunette",
+        "price": 15.99,
+        "quantity": 1,
+        "image": "http://localhost:5000/uploads/product-1766007481601-605863549.jpeg"
+      },
+      {
+        "_id": "prod_1766001133522_k5m77gr5k",
+        "name": "Lunette",
+        "price": 99.98,
+        "quantity": 1,
+        "image": "http://localhost:5000/uploads/product-1766001133511-413463483.jpeg"
+      }
+    ],
+    "itemsPrice": 115.97,
+    "taxPrice": 22.0343,
+    "shippingPrice": 0,
+    "totalPrice": 138.0043,
+    "total": 138.0043,
+    "status": "pending",
+    "paymentMethod": "cash",
+    "paymentDetails": null,
+    "shippingAddress": {
+      "address": "5 East 98th Street\n10029",
+      "city": "New York",
+      "postalCode": "10029",
+      "country": "Tunisia"
+    },
+    "createdAt": "2025-12-19T05:53:16.295Z",
+    "updatedAt": "2025-12-19T05:53:16.295Z",
+    "isPaid": false,
+    "paidAt": null,
+    "isDelivered": false,
+    "deliveredAt": null
+  },
+  {
+    "_id": "order_1766126925795_1u7lkhtad",
+    "id": "order_1766126925795_1u7lkhtad",
+    "orderNumber": "CMD-26925791592",
+    "user": {
+      "_id": "dev_user_id",
+      "name": "Mohamed Neffati",
+      "email": "dev@example.com"
+    },
+    "customer": "Mohamed Neffati",
+    "phone": "+21629210727",
+    "email": "hama.netflix.tunisie@gmail.com",
+    "address": "HUNTINGTON\nHUNTINGTON",
+    "city": "HUNTINGTON PARK",
+    "postalCode": "90001",
+    "country": "Tunisia",
+    "products": [
+      {
+        "_id": "demo_3",
+        "name": "Lunettes de natation Arena",
+        "price": 189,
+        "quantity": 1,
+        "image": "https://images.unsplash.com/photo-1560090995-01632a28895b?w=800&auto=format&fit=crop&q=80"
+      }
+    ],
+    "itemsPrice": 189,
+    "taxPrice": 35.910000000000004,
+    "shippingPrice": 0,
+    "totalPrice": 224.91,
+    "total": 224.91,
+    "status": "pending",
+    "paymentMethod": "cash",
+    "paymentDetails": null,
+    "shippingAddress": {
+      "address": "HUNTINGTON\nHUNTINGTON",
+      "city": "HUNTINGTON PARK",
+      "postalCode": "90001",
+      "country": "Tunisia"
+    },
+    "createdAt": "2025-12-19T06:48:45.795Z",
+    "updatedAt": "2025-12-19T06:48:45.795Z",
+    "isPaid": false,
+    "paidAt": null,
+    "isDelivered": false,
+    "deliveredAt": null
+  },
+  {
+    "_id": "order_1766127305218_49kruvn8g",
+    "id": "order_1766127305218_49kruvn8g",
+    "orderNumber": "CMD-27305218",
+    "user": {
+      "_id": "user_guest",
+      "name": "mohamed hama",
+      "email": "neffatimohamed@gmail.com"
+    },
+    "customer": "mohamed hama",
+    "phone": "29210727",
+    "email": "neffatimohamed@gmail.com",
+    "address": "16 RUE JAZIRET MAYOURKA SIDI AMOR ARIANA RAOUED",
+    "city": "TUNIS",
+    "products": [
+      {
+        "_id": "item_1766127305218",
+        "name": "Lunette",
+        "price": 15.99,
+        "quantity": 1,
+        "image": "http://localhost:5000/uploads/product-1766007481601-605863549.jpeg"
+      }
+    ],
+    "itemsPrice": 29.028100000000002,
+    "taxPrice": 0,
+    "shippingPrice": 0,
+    "totalPrice": 29.028100000000002,
+    "total": 29.028100000000002,
+    "status": "pending",
+    "paymentMethod": "cash",
+    "shippingAddress": {
+      "address": "16 RUE JAZIRET MAYOURKA SIDI AMOR ARIANA RAOUED",
+      "city": "TUNIS",
+      "country": "Tunisia"
+    },
+    "createdAt": "2025-12-19T06:55:05.218Z",
+    "updatedAt": "2025-12-19T06:55:05.218Z",
+    "isPaid": false,
+    "isDelivered": false
+  },
+  {
+    "_id": "order_1766133397404_muabp9qlp",
+    "id": "order_1766133397404_muabp9qlp",
+    "orderNumber": "CMD-33397404",
+    "user": {
+      "_id": "user_guest",
+      "name": "mohamed hama",
+      "email": "neffatimohamed@gmail.com"
+    },
+    "customer": "mohamed hama",
+    "phone": "29210727",
+    "email": "neffatimohamed@gmail.com",
+    "address": "5 East 98th Street\n10029",
+    "city": "New York",
+    "products": [
+      {
+        "_id": "item_1766133397404",
+        "name": "ballon",
+        "price": 10,
+        "quantity": 1,
+        "image": "http://localhost:5000/uploads/product-1766123707671-104283565.jpeg"
+      }
+    ],
+    "itemsPrice": 21.9,
+    "taxPrice": 0,
+    "shippingPrice": 0,
+    "totalPrice": 21.9,
+    "total": 21.9,
+    "status": "pending",
+    "paymentMethod": "cash",
+    "shippingAddress": {
+      "address": "5 East 98th Street\n10029",
+      "city": "New York",
+      "country": "Tunisia"
+    },
+    "createdAt": "2025-12-19T08:36:37.404Z",
+    "updatedAt": "2025-12-19T08:36:37.404Z",
+    "isPaid": false,
+    "isDelivered": false
+  },
+  {
+    "_id": "order_1766133573889_hvcl2misb",
+    "id": "order_1766133573889_hvcl2misb",
+    "orderNumber": "CMD-33573889",
+    "user": {
+      "_id": "user_guest",
+      "name": "mohamed hama",
+      "email": "neffatimohamed@gmail.com"
+    },
+    "customer": "mohamed hama",
+    "phone": "29210727",
+    "email": "neffatimohamed@gmail.com",
+    "address": "5 East 98th Street\n10029",
+    "city": "New York",
+    "products": [
+      {
+        "_id": "item_1766133573889",
+        "name": "Lunettes de natation Arena",
+        "price": 189,
+        "quantity": 1,
+        "image": "https://images.unsplash.com/photo-1560090995-01632a28895b?w=800&auto=format&fit=crop&q=80"
+      },
+      {
+        "_id": "item_1766133573889",
+        "name": "Lunette",
+        "price": 15.99,
+        "quantity": 1,
+        "image": "http://localhost:5000/uploads/product-1766007481601-605863549.jpeg"
+      },
+      {
+        "_id": "item_1766133573889",
+        "name": "ballon",
+        "price": 10,
+        "quantity": 1,
+        "image": "http://localhost:5000/uploads/product-1766123707671-104283565.jpeg"
+      }
+    ],
+    "itemsPrice": 255.8381,
+    "taxPrice": 0,
+    "shippingPrice": 0,
+    "totalPrice": 255.8381,
+    "total": 255.8381,
+    "status": "pending",
+    "paymentMethod": "cash",
+    "shippingAddress": {
+      "address": "5 East 98th Street\n10029",
+      "city": "New York",
+      "country": "Tunisia"
+    },
+    "createdAt": "2025-12-19T08:39:33.889Z",
+    "updatedAt": "2025-12-19T08:39:33.889Z",
+    "isPaid": false,
+    "isDelivered": false
+  },
+  {
+    "_id": "order_1766133682334_rqsgx80gz",
+    "id": "order_1766133682334_rqsgx80gz",
+    "orderNumber": "CMD-33682334",
+    "user": {
+      "_id": "user_guest",
+      "name": "mohamed hama",
+      "email": "neffatimohamed@gmail.com"
+    },
+    "customer": "mohamed hama",
+    "phone": "29210727",
+    "email": "neffatimohamed@gmail.com",
+    "address": "5 East 98th Street\n10029",
+    "city": "New York",
+    "products": [
+      {
+        "_id": "item_1766133682334",
+        "name": "Lunette",
+        "price": 15.99,
+        "quantity": 1,
+        "image": "http://localhost:5000/uploads/product-1766007481601-605863549.jpeg"
+      }
+    ],
+    "itemsPrice": 29.028100000000002,
+    "taxPrice": 0,
+    "shippingPrice": 0,
+    "totalPrice": 29.028100000000002,
+    "total": 29.028100000000002,
+    "status": "pending",
+    "paymentMethod": "cash",
+    "shippingAddress": {
+      "address": "5 East 98th Street\n10029",
+      "city": "New York",
+      "country": "Tunisia"
+    },
+    "createdAt": "2025-12-19T08:41:22.334Z",
+    "updatedAt": "2025-12-19T08:41:22.334Z",
+    "isPaid": false,
+    "isDelivered": false
+  },
+  {
+    "_id": "order_1766141184657_5364hlbib",
+    "id": "order_1766141184657_5364hlbib",
+    "orderNumber": "CMD-41184652843",
+    "user": {
+      "_id": "dev_user_id",
+      "name": "Mohamed Neffati",
+      "email": "dev@example.com"
+    },
+    "customer": "Mohamed Neffati",
+    "phone": "+21629210727",
+    "email": "hamdi80@gmail.com",
+    "address": "5 East 98th Street\n10029",
+    "city": "New York",
+    "postalCode": "10029",
+    "country": "Tunisia",
+    "products": [
+      {
+        "_id": "prod_1766123707676_0vsoxbae8",
+        "name": "ballon",
+        "price": 10,
+        "quantity": 1,
+        "image": "http://localhost:5000/uploads/product-1766123707671-104283565.jpeg"
+      }
+    ],
+    "itemsPrice": 10,
+    "taxPrice": 1.9,
+    "shippingPrice": 10,
+    "totalPrice": 21.9,
+    "total": 21.9,
+    "status": "pending",
+    "paymentMethod": "cash",
+    "paymentDetails": null,
+    "shippingAddress": {
+      "address": "5 East 98th Street\n10029",
+      "city": "New York",
+      "postalCode": "10029",
+      "country": "Tunisia"
+    },
+    "createdAt": "2025-12-19T10:46:24.657Z",
+    "updatedAt": "2025-12-19T10:46:24.657Z",
+    "isPaid": false,
+    "paidAt": null,
+    "isDelivered": false,
+    "deliveredAt": null
+  },
+  {
+    "_id": "order_1766143942492_gjyvgb2zu",
+    "id": "order_1766143942492_gjyvgb2zu",
+    "orderNumber": "CMD-43942492",
+    "user": {
+      "_id": "user_guest",
+      "name": "mohamed hama",
+      "email": "neffatimohamed@gmail.com"
+    },
+    "customer": "mohamed hama",
+    "phone": "29210727",
+    "email": "neffatimohamed@gmail.com",
+    "address": "5 East 98th Street\n10029",
+    "city": "New York",
+    "products": [
+      {
+        "_id": "item_1766143942492_0",
+        "name": "Lunette",
+        "price": 25,
+        "quantity": 1,
+        "image": "http://localhost:5000/uploads/product-1766143921059-810381167.jpeg"
+      }
+    ],
+    "itemsPrice": 39.75,
+    "taxPrice": 0,
+    "shippingPrice": 0,
+    "totalPrice": 39.75,
+    "total": 39.75,
+    "status": "pending",
+    "paymentMethod": "cash",
+    "shippingAddress": {
+      "address": "5 East 98th Street\n10029",
+      "city": "New York",
+      "country": "Tunisia"
+    },
+    "createdAt": "2025-12-19T11:32:22.492Z",
+    "updatedAt": "2025-12-19T11:32:22.492Z",
+    "isPaid": false,
+    "isDelivered": false
+  },
+  {
+    "_id": "order_1766478876429_jghssd619",
+    "id": "order_1766478876429_jghssd619",
+    "orderNumber": "CMD-78876429",
+    "user": {
+      "_id": "user_guest",
+      "name": "mohamed hama",
+      "email": "neffatimohamed@gmail.com"
+    },
+    "customer": "mohamed hama",
+    "phone": "29210727",
+    "email": "neffatimohamed@gmail.com",
+    "address": "16 RUE JAZIRET MAYOURKA SIDI AMOR ARIANA RAOUED",
+    "city": "TUNIS",
+    "products": [
+      {
+        "_id": "item_1766478876429_0",
+        "name": "Lunette",
+        "price": 25,
+        "quantity": 1,
+        "image": "http://localhost:5000/uploads/product-1766143921059-810381167.jpeg"
+      }
+    ],
+    "itemsPrice": 39.75,
+    "taxPrice": 0,
+    "shippingPrice": 0,
+    "totalPrice": 39.75,
+    "total": 39.75,
+    "status": "pending",
+    "paymentMethod": "card",
+    "shippingAddress": {
+      "address": "16 RUE JAZIRET MAYOURKA SIDI AMOR ARIANA RAOUED",
+      "city": "TUNIS",
+      "country": "Tunisia"
+    },
+    "createdAt": "2025-12-23T08:34:36.429Z",
+    "updatedAt": "2025-12-23T08:34:36.429Z",
+    "isPaid": false,
+    "isDelivered": false
+  }
+]

@@ -1,0 +1,58 @@
+/* src/index.css → Version v4 compatible */
+@import "tailwindcss";
+
+/* === RESET & ANIMATIONS PERSONNALISÉES === */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html, body, #root {
+    height: 100%;
+    width: 100%;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: #000;
+    color: white;
+    overflow-x: hidden;
+  }
+
+  /* Cache le template Vite par défaut */
+  .logo, .card, .read-the-docs, .vite-logo, .react-logo {
+    display: none !important;
+  }
+}
+
+/* === ANIMATIONS (tes neural-pulse, etc.) === */
+@layer utilities {
+  @keyframes neuralPulse {
+    0%, 100% { opacity: 0.3; transform: scale(1); }
+    50% { opacity: 0.8; transform: scale(1.6); }
+  }
+  @keyframes ringPulse {
+    0% { transform: scale(0.8); opacity: 0.6; }
+    100% { transform: scale(1.8); opacity: 0; }
+  }
+  @keyframes successRing {
+    0% { transform: scale(0); opacity: 1; }
+    100% { transform: scale(1.8); opacity: 0; }
+  }
+  @keyframes successCheck {
+    0% { transform: scale(0); }
+    50% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .animate-neural-pulse { animation: neuralPulse 4s ease-in-out infinite; }
+  .animate-ring-pulse { animation: ringPulse 3s ease-out infinite; }
+  .animate-success-ring { animation: successRing 1.2s ease-out forwards; }
+  .animate-success-check { animation: successCheck 0.6s ease-out 0.4s both; }
+  .animate-fade-in { animation: fadeIn 0.8s ease-out forwards; }
+}

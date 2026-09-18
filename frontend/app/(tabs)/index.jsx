@@ -114,7 +114,7 @@ const Banner = () => {
   const { isWide } = useLayout();
   return (
     <View style={{ width: '100%', paddingHorizontal: isWide ? 24 : 16, paddingVertical: isWide ? 64 : 24 }}>
-      <LinearGradient colors={['rgba(59,130,246,0.15)', 'rgba(168,85,247,0.15)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.banner, isWide && { flexDirection: 'row', alignItems: 'center', minHeight: 480 }]}>
+      <LinearGradient colors={['rgba(59,130,246,0.15)', 'rgba(168,85,247,0.15)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.banner, isWide && { flexDirection: 'row', alignItems: 'center', minHeight: 560 }]}>
         <View style={[{ padding: isWide ? 64 : 24 }, isWide && { flex: 1 }]}>
           <Text style={styles.bannerTag}>OFFRE LIMITÉE</Text>
           <Text style={[styles.bannerTitle, isWide && { fontSize: 96, lineHeight: 96 }]}>VENTE</Text>
@@ -129,14 +129,16 @@ const Banner = () => {
             </LinearGradient>
           </Pressable>
         </View>
-        {isWide && <View style={{ flex: 1, padding: 32 }}><BannerImage /></View>}
+        {isWide && <View style={{ flex: 1.4, padding: 24 }}><BannerImage /></View>}
       </LinearGradient>
     </View>
   );
 };
 
-const BannerImage = () => (
-  <ImageBackground source={require('../../assets/home/home2.jpg')} style={styles.bannerImg} imageStyle={{ borderRadius: 16, borderWidth: 4, borderColor: 'rgba(255,255,255,0.2)' }}>
+const BannerImage = () => {
+  const { isWide } = useLayout();
+  return (
+  <ImageBackground source={require('../../assets/home/home2.jpg')} style={[styles.bannerImg, isWide && { height: 520, maxHeight: 520 }]} imageStyle={{ borderRadius: 16, borderWidth: 4, borderColor: 'rgba(255,255,255,0.2)' }}>
     <LinearGradient colors={['transparent', 'rgba(0,0,0,0.25)']} style={[StyleSheet.absoluteFill, { borderRadius: 16 }]} />
     <LinearGradient colors={['#3b82f6', '#a855f7']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.bannerPill}>
       <Text style={{ color: '#fff', fontWeight: '700', fontSize: 13 }}>SUMMER</Text>
@@ -145,7 +147,8 @@ const BannerImage = () => (
       <Text style={{ color: '#fff', fontWeight: '700', fontSize: 13 }}>OFFRE LIMITÉE</Text>
     </LinearGradient>
   </ImageBackground>
-);
+  );
+};
 
 const ShopBySport = () => {
   const router = useRouter();

@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useShop } from '../context/ShopContext';
 import { SUPPORTED_LANGUAGES, setLanguage } from '../lib/i18n';
 import { fetchNotifications } from '../lib/services';
-import { Container, GradientText, useLayout } from './Layout';
+import { GradientText, useLayout } from './Layout';
 
 const Circle = ({ children, onPress }) => (
   <Pressable onPress={onPress} hitSlop={6} style={styles.circle}>{children}</Pressable>
@@ -52,7 +52,7 @@ const Navbar = () => {
 
   return (
     <View style={[styles.nav, { paddingTop: insets.top + (isWide ? 16 : 8) }]}>
-      <Container style={styles.row}>
+      <View style={[styles.row, { width: '100%', paddingHorizontal: isWide ? 24 : 12 }]}>
         <Pressable style={styles.brand} onPress={() => router.navigate('/')}>
           <LinearGradient colors={['#3b82f6', '#9333ea']} style={[styles.logo, isWide && styles.logoWide]}>
             <View style={[styles.logoInner, isWide && styles.logoInnerWide]}><Text style={[styles.logoText, isWide && { fontSize: 18 }]}>SZ</Text></View>
@@ -104,7 +104,7 @@ const Navbar = () => {
             </Pressable>
           )}
         </View>
-      </Container>
+      </View>
     </View>
   );
 };

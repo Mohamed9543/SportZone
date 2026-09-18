@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ImageBackground, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ImageBackground, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -15,10 +15,10 @@ import { fetchFeaturedProducts } from '../../lib/services';
 import { colors } from '../../lib/theme';
 
 const HERO_SLIDES = [
-  { category: 'gym', img: require('../../assets/home/home.jpg'), overlay: ['rgba(17,24,39,0.92)', 'rgba(0,0,0,0.7)', 'rgba(0,0,0,0)'], accent: ['#dc2626', '#f97316'] },
-  { category: 'swim', img: require('../../assets/home/swim.jpg'), overlay: ['rgba(30,58,138,0.92)', 'rgba(30,64,175,0.7)', 'rgba(0,0,0,0)'], accent: ['#06b6d4', '#2563eb'] },
-  { category: 'football', img: require('../../assets/home/foot.jpg'), overlay: ['rgba(20,83,45,0.92)', 'rgba(22,101,52,0.7)', 'rgba(0,0,0,0)'], accent: ['#22c55e', '#059669'] },
-  { category: 'basketball', img: require('../../assets/home/basket.jpg'), overlay: ['rgba(124,45,18,0.92)', 'rgba(154,52,18,0.7)', 'rgba(0,0,0,0)'], accent: ['#f97316', '#dc2626'] },
+  { category: 'gym', img: require('../../assets/home/home.jpg'), overlay: ['rgba(17,24,39,0.88)', 'rgba(0,0,0,0.5)', 'rgba(0,0,0,0)'], accent: ['#dc2626', '#f97316'] },
+  { category: 'swim', img: require('../../assets/home/swim.jpg'), overlay: ['rgba(30,58,138,0.88)', 'rgba(30,64,175,0.5)', 'rgba(0,0,0,0)'], accent: ['#06b6d4', '#2563eb'] },
+  { category: 'football', img: require('../../assets/home/foot.jpg'), overlay: ['rgba(20,83,45,0.88)', 'rgba(22,101,52,0.5)', 'rgba(0,0,0,0)'], accent: ['#22c55e', '#059669'] },
+  { category: 'basketball', img: require('../../assets/home/basket.jpg'), overlay: ['rgba(124,45,18,0.88)', 'rgba(154,52,18,0.5)', 'rgba(0,0,0,0)'], accent: ['#f97316', '#dc2626'] },
 ];
 
 const SPORTS = [
@@ -39,6 +39,7 @@ const Hero = () => {
   const router = useRouter();
   const { t } = useTranslation();
   const { isWide, isMedium } = useLayout();
+  const { height } = useWindowDimensions();
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
@@ -52,8 +53,8 @@ const Hero = () => {
 
   return (
     <Container style={{ paddingVertical: 24 }}>
-      <ImageBackground source={slide.img} style={[styles.hero, { minHeight: isWide ? 620 : isMedium ? 540 : 480 }]} imageStyle={{ borderRadius: 24 }} resizeMode="cover">
-        <LinearGradient colors={slide.overlay} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[StyleSheet.absoluteFill, { borderRadius: 24 }]} />
+      <ImageBackground source={slide.img} style={[styles.hero, { minHeight: isWide ? Math.max(760, height * 0.9) : isMedium ? 620 : 540 }]} imageStyle={{ borderRadius: 24 }} resizeMode="cover">
+        <LinearGradient colors={slide.overlay} locations={[0, 0.4, 0.75]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[StyleSheet.absoluteFill, { borderRadius: 24 }]} />
         <View style={{ padding: isWide ? 64 : isMedium ? 48 : 22, paddingBottom: 60 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 20 }}>
             <LinearGradient colors={slide.accent} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.heroBadge}><Text style={{ color: '#fff', fontWeight: '800' }}>S</Text></LinearGradient>

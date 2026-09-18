@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -7,13 +7,21 @@ import { Ionicons } from '@expo/vector-icons';
 import { useShop } from '../../context/ShopContext';
 import { productImage } from '../../components/ProductCard';
 import Footer from '../../components/Footer';
-import { Container, GradientText as GT, cellWidth, useLayout } from '../../components/Layout';
+import { Container, GradientText as GT, cellWidth, useLayout, useMeasuredWidth } from '../../components/Layout';
 import { FloatingBolt, RecentlyViewed, RecommendedProducts } from '../../components/Sections';
 import { Button, Empty, ErrorBox, GradientScreen, Loader } from '../../components/ui';
 import api, { errorMessage, resolveImageUrl } from '../../lib/api';
 import { fetchProductById, fetchProductReviews, fetchRelatedProducts } from '../../lib/services';
 import { trackProductView } from '../../lib/recent';
 import { colors } from '../../lib/theme';
+
+const SIZE_GUIDE = [
+  { size: 'S', chest: '86-91 cm', waist: '71-76 cm' },
+  { size: 'M', chest: '91-96 cm', waist: '76-81 cm' },
+  { size: 'L', chest: '96-101 cm', waist: '81-86 cm' },
+  { size: 'XL', chest: '101-106 cm', waist: '86-91 cm' },
+  { size: 'XXL', chest: '106-111 cm', waist: '91-96 cm' },
+];
 
 const dt = (n) => `${Number(n || 0).toLocaleString('en-US')} DT`;
 
@@ -43,6 +51,12 @@ export default function ProductDetail() {
   const [inWishlist, setInWishlist] = useState(false);
   const [wishBusy, setWishBusy] = useState(false);
   const [wishMsg, setWishMsg] = useState('');
+  const [showGuide, setShowGuide] = useState(false);
+  const [reviewForm, setReviewForm] = useState({ rating: 5, comment: '' });
+  const [reviewError, setReviewError] = useState('');
+  const [submittingReview, setSubmittingReview] = useState(false);
+  const [reported, setReported] = useState({});
+  const [gridW, onGridLayout] = useMeasuredWidth(Math.max(0, Math.min(useLayout().width, 1152) - 48 - 20));
   const { isWide } = useLayout();
 
   useEffect(() => {
@@ -102,6 +116,33 @@ export default function ProductDetail() {
     : stock <= 5
     ? { label: `Stock faible (${stock})`, color: '#fb923c', dot: '#f97316' }
     : { label: `Disponible (${stock} en stock)`, color: '#4ade80', dot: '#22c55e' };
+
+  const handleSubmitReview = async () => {
+    setReviewError('');
+    if (!reviewForm.comment.trim()) return setReviewError('Veuillez écrire un commentaire');
+    setSubmittingReview(true);
+    try {
+      const body = new FormData();
+      body.append('rating', String(reviewForm.rating));
+      body.append('comment', reviewForm.comment);
+      await api.post(`/products/${id}/reviews`, body, { headers: { 'Content-Type': 'multipart/form-data' } });
+      setReviewForm({ rating: 5, comment: '' });
+      fetchProductReviews(id).then((r) => setReviews(r || [])).catch(() => {});
+    } catch (e) {
+      setReviewError(errorMessage(e, "Impossible d'envoyer votre avis"));
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
+
+  const handleReport = async (reviewId) => {
+    try {
+      await api.post(`/reviews/${reviewId}/report`);
+      setReported((r) => ({ ...r, [reviewId]: true }));
+    } catch {
+      // non bloquant
+    }
+  };
 
   const handleAdd = () => {
     if (stock === 0) return;
@@ -211,7 +252,13 @@ export default function ProductDetail() {
 
             {product.sizes?.length > 0 && (
               <View style={{ marginTop: 28 }}>
-                <Text style={styles.optLabel}>Taille</Text>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <Text style={styles.optLabel}>Taille</Text>
+                  <Pressable onPress={() => setShowGuide(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 12 }}>
+                    <Ionicons name="resize-outline" size={16} color="#60a5fa" />
+                    <Text style={{ color: '#60a5fa', fontSize: 14 }}>Guide des tailles</Text>
+                  </Pressable>
+                </View>
                 <View style={styles.optWrap}>
                   {product.sizes.map((s) => <OptionChip key={s} label={s} active={size === s} onPress={() => setSize(s)} />)}
                 </View>
@@ -280,66 +327,158 @@ export default function ProductDetail() {
           </View>
 
           {/* Avis */}
-          <View style={[styles.section, { marginTop: 40, paddingTop: 30 }]}>
-            <Text style={[styles.h3, { fontSize: 28 }]}>Avis clients</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 }}>
-              <Text style={{ color: '#fff', fontSize: 34, fontWeight: '900' }}>{avg.toFixed(1)}</Text>
-              <Text style={{ color: '#9ca3af' }}>{reviewsCount} avis</Text>
-            </View>
-            {reviews.length === 0 ? (
-              <Text style={{ color: colors.muted, marginTop: 12 }}>Aucun avis pour le moment.</Text>
-            ) : reviews.slice(0, 5).map((r) => (
-              <View key={r._id} style={styles.review}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                  <Text style={{ color: '#fff', fontWeight: '600' }}>{r.user?.firstName || 'Client'}</Text>
-                  <View style={{ flexDirection: 'row' }}>
-                    {[1, 2, 3, 4, 5].map((n) => <Ionicons key={n} name={n <= r.rating ? 'star' : 'star-outline'} size={14} color="#eab308" />)}
+          <View style={[styles.section, { marginTop: 80, paddingTop: 48 }]}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 24, marginBottom: 40 }}>
+              <Text style={{ color: '#fff', fontSize: 30, fontWeight: '700' }}>Avis clients</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <Text style={{ color: '#fff', fontSize: 36, fontWeight: '900' }}>{avg.toFixed(1)}</Text>
+                <View>
+                  <View style={{ flexDirection: 'row', gap: 4 }}>
+                    {[0, 1, 2, 3, 4].map((i) => <Ionicons key={i} name="star" size={16} color={i < Math.floor(avg) ? '#eab308' : '#374151'} />)}
                   </View>
+                  <Text style={{ color: '#9ca3af', fontSize: 14 }}>{reviewsCount} avis</Text>
                 </View>
-                <Text style={{ color: '#9ca3af', marginTop: 6 }}>{r.comment}</Text>
               </View>
-            ))}
+            </View>
+
+            {product.ratingBreakdown && (
+              <View style={{ marginBottom: 40, gap: 8, maxWidth: 448 }}>
+                {[5, 4, 3, 2, 1].map((star) => {
+                  const count = product.ratingBreakdown[star] || 0;
+                  const pct = reviewsCount > 0 ? Math.round((count / reviewsCount) * 100) : 0;
+                  return (
+                    <View key={star} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                      <Text style={{ width: 40, color: '#9ca3af', fontSize: 14 }}>{star} ★</Text>
+                      <View style={{ flex: 1, height: 8, backgroundColor: '#1f2937', borderRadius: 4, overflow: 'hidden' }}>
+                        <View style={{ height: 8, backgroundColor: '#eab308', width: `${pct}%` }} />
+                      </View>
+                      <Text style={{ width: 32, color: '#6b7280', fontSize: 14, textAlign: 'right' }}>{count}</Text>
+                    </View>
+                  );
+                })}
+              </View>
+            )}
+
+            {user && (
+              <View style={styles.reviewForm}>
+                <Text style={{ color: '#fff', fontWeight: '700', marginBottom: 16 }}>Laisser un avis</Text>
+                <View style={{ flexDirection: 'row', gap: 8, marginBottom: 16 }}>
+                  {[1, 2, 3, 4, 5].map((r) => (
+                    <Pressable key={r} onPress={() => setReviewForm((f) => ({ ...f, rating: r }))}>
+                      <Ionicons name="star" size={26} color={r <= reviewForm.rating ? '#eab308' : '#374151'} />
+                    </Pressable>
+                  ))}
+                </View>
+                <TextInput
+                  value={reviewForm.comment}
+                  onChangeText={(v) => setReviewForm((f) => ({ ...f, comment: v }))}
+                  placeholder="Partagez votre expérience avec ce produit..."
+                  placeholderTextColor="#6b7280"
+                  multiline
+                  numberOfLines={3}
+                  style={styles.textarea}
+                />
+                {reviewError ? <Text style={{ color: '#f87171', fontSize: 14, marginBottom: 16 }}>{reviewError}</Text> : null}
+                <Pressable onPress={handleSubmitReview} disabled={submittingReview} style={{ alignSelf: 'flex-start', opacity: submittingReview ? 0.5 : 1 }}>
+                  <LinearGradient colors={['#2563eb', '#9333ea']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 24, paddingVertical: 13, borderRadius: 12 }}>
+                    <Text style={{ color: '#fff', fontWeight: '500' }}>{submittingReview ? 'Envoi...' : 'Publier mon avis'}</Text>
+                  </LinearGradient>
+                </Pressable>
+              </View>
+            )}
+
+            {reviews.length > 0 ? (
+              <View style={{ gap: 24 }}>
+                {reviews.map((r) => (
+                  <View key={r._id} style={styles.review}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                        <Text style={{ color: '#fff', fontWeight: '700' }}>{r.user?.firstName || 'Client'} {r.user?.lastName?.charAt(0) || ''}.</Text>
+                        {r.isVerifiedPurchase && (
+                          <View style={styles.verified}>
+                            <Ionicons name="checkmark-circle-outline" size={12} color="#4ade80" />
+                            <Text style={{ color: '#4ade80', fontSize: 12 }}>Achat vérifié</Text>
+                          </View>
+                        )}
+                      </View>
+                      <View style={{ flexDirection: 'row', gap: 4 }}>
+                        {[0, 1, 2, 3, 4].map((i) => <Ionicons key={i} name="star" size={14} color={i < r.rating ? '#eab308' : '#374151'} />)}
+                      </View>
+                    </View>
+                    <Text style={{ color: '#d1d5db', marginBottom: 12 }}>{r.comment}</Text>
+                    <Pressable onPress={() => handleReport(r._id)} disabled={!!reported[r._id]} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                      <Ionicons name="flag-outline" size={12} color="#6b7280" />
+                      <Text style={{ color: '#6b7280', fontSize: 12 }}>{reported[r._id] ? 'Signalé' : 'Signaler'}</Text>
+                    </Pressable>
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <Text style={{ color: '#6b7280' }}>Aucun avis pour le moment. Soyez le premier à donner votre avis !</Text>
+            )}
           </View>
 
           {/* Produits similaires */}
           {related.length > 0 && (
-            <View style={[styles.section, { marginTop: 40, paddingTop: 30 }]}>
-              <Text style={[styles.h3, { fontSize: 28, marginBottom: 18 }]}>Produits similaires</Text>
-              <FlatList
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                data={related}
-                keyExtractor={(p) => p._id || p.id}
-                contentContainerStyle={{ gap: 14 }}
-                renderItem={({ item: p }) => (
-                  <Pressable style={styles.rel} onPress={() => router.push(`/product/${p._id || p.id}`)}>
-                    <Image source={{ uri: productImage(p) }} style={{ width: '100%', height: 130 }} contentFit="cover" />
-                    <View style={{ padding: 14 }}>
-                      <Text style={{ color: '#c084fc', fontSize: 13, marginBottom: 2 }}>{p.category}</Text>
-                      <Text style={{ color: '#fff', fontWeight: '500' }} numberOfLines={1}>{p.name}</Text>
-                      <Text style={{ color: '#fff', fontWeight: '700', fontSize: 20, marginTop: 8 }}>{dt(p.price)}</Text>
+            <View style={[styles.section, { marginTop: 80, paddingTop: 48 }]} onLayout={onGridLayout}>
+              <Text style={{ color: '#fff', fontSize: 30, fontWeight: '700', marginBottom: 32 }}>Produits similaires</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 24 }}>
+                {related.map((p) => (
+                  <Pressable key={p._id || p.id} style={[styles.rel, { width: cellWidth(gridW, isWide ? 4 : 2, 24) }]} onPress={() => router.push(`/product/${p._id || p.id}`)}>
+                    <Image source={{ uri: productImage(p) }} style={{ width: '100%', height: 192 }} contentFit="cover" />
+                    <View style={{ padding: 16 }}>
+                      <Text style={{ color: '#c084fc', fontSize: 14, marginBottom: 4 }}>{p.category}</Text>
+                      <Text style={{ color: '#fff', fontWeight: '500', marginBottom: 8 }} numberOfLines={1}>{p.name}</Text>
+                      <Text style={{ color: '#fff', fontWeight: '700', fontSize: 20 }}>{dt(p.price)}</Text>
                     </View>
                   </Pressable>
-                )}
-              />
+                ))}
+              </View>
             </View>
           )}
         </Container>
 
         <Container>
-          <RecommendedProducts exclude={[String(product._id || id)]} />
+          <View style={[styles.section, { marginTop: 24, paddingTop: 48 }]}><RecommendedProducts title="Complétez votre équipement" exclude={[String(product._id || id)]} noBorder /></View>
           <View style={{ height: 24 }} />
           <RecentlyViewed exclude={String(product._id || id)} refreshKey={id} />
         </Container>
         <View style={{ height: 40 }} />
         <Footer />
       </ScrollView>
+      <Modal visible={showGuide} transparent animationType="fade" onRequestClose={() => setShowGuide(false)}>
+        <Pressable style={styles.overlay} onPress={() => setShowGuide(false)}>
+          <Pressable style={styles.guide} onPress={() => {}}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+              <Text style={{ color: '#fff', fontSize: 20, fontWeight: '700' }}>Guide des tailles</Text>
+              <Pressable onPress={() => setShowGuide(false)} hitSlop={10}><Ionicons name="close" size={24} color="#fff" /></Pressable>
+            </View>
+            <View style={styles.gRow}>
+              {['Taille', 'Poitrine', 'Taille (cm)'].map((h) => <Text key={h} style={[styles.gCell, { color: '#9ca3af', fontWeight: '600' }]}>{h}</Text>)}
+            </View>
+            {SIZE_GUIDE.map((r) => (
+              <View key={r.size} style={styles.gRow}>
+                <Text style={[styles.gCell, { color: '#fff', fontWeight: '700' }]}>{r.size}</Text>
+                <Text style={[styles.gCell, { color: '#d1d5db' }]}>{r.chest}</Text>
+                <Text style={[styles.gCell, { color: '#d1d5db' }]}>{r.waist}</Text>
+              </View>
+            ))}
+          </Pressable>
+        </Pressable>
+      </Modal>
       <FloatingBolt onPress={() => scrollRef.current?.scrollTo({ y: 0, animated: true })} />
     </GradientScreen>
   );
 }
 
 const styles = StyleSheet.create({
+  reviewForm: { marginBottom: 40, backgroundColor: 'rgba(17,24,39,0.5)', borderRadius: 16, padding: 24, borderWidth: 1, borderColor: '#1f2937' },
+  textarea: { backgroundColor: '#1f2937', borderWidth: 1, borderColor: '#374151', borderRadius: 12, padding: 16, color: '#fff', height: 96, textAlignVertical: 'top', marginBottom: 16 },
+  verified: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(34,197,94,0.1)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12 },
+  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'center', alignItems: 'center', padding: 24 },
+  guide: { backgroundColor: '#111827', borderWidth: 1, borderColor: '#1f2937', borderRadius: 16, padding: 24, width: '100%', maxWidth: 512 },
+  gRow: { flexDirection: 'row', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#1f2937' },
+  gCell: { flex: 1, fontSize: 15 },
   back: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 22 },
   gallery: { borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: '#1f2937', backgroundColor: '#fff' },
   tag: { position: 'absolute', top: 20, paddingHorizontal: 20, paddingVertical: 8, borderRadius: 22 },

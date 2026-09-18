@@ -6,8 +6,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useShop } from '../context/ShopContext';
-import { SUPPORTED_LANGUAGES, setLanguage } from '../lib/i18n';
 import NotificationBell from './NotificationBell';
+import LanguageSwitcher from './LanguageSwitcher';
 import { GradientText, useLayout } from './Layout';
 
 const Circle = ({ children, onPress }) => (
@@ -29,11 +29,6 @@ const Navbar = () => {
   const { t, i18n } = useTranslation();
   const { cartCount, user } = useShop();
   const { isWide, isMedium } = useLayout();
-  const nextLanguage = () => {
-    const i = SUPPORTED_LANGUAGES.indexOf(i18n.language);
-    setLanguage(SUPPORTED_LANGUAGES[(i + 1) % SUPPORTED_LANGUAGES.length]);
-  };
-
   const onSale = params.onSale === 'true';
   const links = [
     { label: t('nav.home'), icon: 'home-outline', go: () => router.navigate('/'), active: pathname === '/' },
@@ -65,10 +60,7 @@ const Navbar = () => {
         )}
 
         <View style={styles.right}>
-          <Pressable onPress={nextLanguage} style={[styles.circle, styles.lang]}>
-            <Ionicons name="language-outline" size={16} color="#d1d5db" />
-            <Text style={styles.langText}>{(i18n.language || 'fr').toUpperCase()}</Text>
-          </Pressable>
+          <LanguageSwitcher />
 
           <Circle onPress={() => router.navigate('/cart')}>
             <Ionicons name="cart-outline" size={22} color="#d1d5db" />

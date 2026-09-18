@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ImageBackground, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { ImageBackground, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -39,7 +39,6 @@ const Hero = () => {
   const router = useRouter();
   const { t } = useTranslation();
   const { isWide, isMedium } = useLayout();
-  const { height } = useWindowDimensions();
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
@@ -52,8 +51,8 @@ const Hero = () => {
   const title = isWide ? 84 : isMedium ? 64 : 42;
 
   return (
-    <Container style={{ paddingVertical: 24 }}>
-      <ImageBackground source={slide.img} style={[styles.hero, { minHeight: isWide ? Math.max(760, height * 0.9) : isMedium ? 620 : 540 }]} imageStyle={{ borderRadius: 24 }} resizeMode="cover">
+    <View style={{ width: '100%', paddingHorizontal: isWide ? 24 : 16, paddingVertical: 24 }}>
+      <ImageBackground source={slide.img} style={[styles.hero, { minHeight: isWide ? 620 : isMedium ? 540 : 480 }]} imageStyle={{ borderRadius: 24 }} resizeMode="cover">
         <LinearGradient colors={slide.overlay} locations={[0, 0.4, 0.75]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[StyleSheet.absoluteFill, { borderRadius: 24 }]} />
         <View style={{ padding: isWide ? 64 : isMedium ? 48 : 22, paddingBottom: 60 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 20 }}>
@@ -101,7 +100,7 @@ const Hero = () => {
           )}
         </View>
       </ImageBackground>
-    </Container>
+    </View>
   );
 };
 

@@ -8,5 +8,5 @@ web-build/
 .DS_Store
 
 # Ancien frontend web (Vite) conservé uniquement en local comme référence
-_web-legacy/
-src/
+/_web-legacy/
+/src/

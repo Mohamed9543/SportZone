@@ -53,7 +53,11 @@ if (NODE_ENV !== 'test') {
 // En développement, le frontend et la console admin tournent sur des ports Vite qui peuvent
 // varier (5173, 5174, 5175... selon ce qui est déjà occupé) : on autorise tout localhost/127.0.0.1
 // plutôt que de maintenir une liste de ports figée. En production, restreindre à FRONTEND_URL.
-const isLocalhostOrigin = (origin) => /^https?:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin);
+// Hors production, on autorise aussi les IP du réseau local (192.168.x.x, 10.x.x.x, 172.16-31.x.x) :
+// le frontend ouvert depuis un téléphone (Expo Go) est servi via l'IP du PC.
+const LAN_ORIGIN = /^https?:\/\/(192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+):\d+$/;
+const isLocalhostOrigin = (origin) =>
+  /^https?:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin) || (NODE_ENV !== 'production' && LAN_ORIGIN.test(origin));
 
 app.use(
   cors({

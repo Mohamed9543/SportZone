@@ -113,7 +113,7 @@ const Banner = () => {
   const router = useRouter();
   const { isWide } = useLayout();
   return (
-    <Container style={{ paddingVertical: isWide ? 64 : 24 }}>
+    <View style={{ width: '100%', paddingHorizontal: isWide ? 24 : 16, paddingVertical: isWide ? 64 : 24 }}>
       <LinearGradient colors={['rgba(59,130,246,0.15)', 'rgba(168,85,247,0.15)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.banner, isWide && { flexDirection: 'row', alignItems: 'center', minHeight: 480 }]}>
         <View style={[{ padding: isWide ? 64 : 24 }, isWide && { flex: 1 }]}>
           <Text style={styles.bannerTag}>OFFRE LIMITÉE</Text>
@@ -131,7 +131,7 @@ const Banner = () => {
         </View>
         {isWide && <View style={{ flex: 1, padding: 32 }}><BannerImage /></View>}
       </LinearGradient>
-    </Container>
+    </View>
   );
 };
 

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ImageBackground, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ImageBackground, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -39,6 +39,7 @@ const Hero = () => {
   const router = useRouter();
   const { t } = useTranslation();
   const { isWide, isMedium } = useLayout();
+  const { height } = useWindowDimensions();
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
@@ -48,32 +49,32 @@ const Hero = () => {
 
   const slide = HERO_SLIDES[index];
   const k = `home.hero.${slide.category}`;
-  const title = isWide ? 84 : isMedium ? 64 : 42;
+  const title = isWide ? 128 : isMedium ? 88 : 52;
 
   return (
     <Container style={{ paddingVertical: 24 }}>
-      <ImageBackground source={slide.img} style={[styles.hero, { minHeight: isWide ? 620 : isMedium ? 540 : 480 }]} imageStyle={{ borderRadius: 24 }} resizeMode="cover">
+      <ImageBackground source={slide.img} style={[styles.hero, { minHeight: isWide ? Math.max(780, height * 0.92) : isMedium ? 640 : 560 }]} imageStyle={{ borderRadius: 24 }} resizeMode="cover">
         <LinearGradient colors={slide.overlay} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[StyleSheet.absoluteFill, { borderRadius: 24 }]} />
-        <View style={{ padding: isWide ? 64 : isMedium ? 48 : 22, paddingBottom: 60 }}>
+        <View style={{ padding: isWide ? 96 : isMedium ? 56 : 24, paddingBottom: 80 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 20 }}>
             <LinearGradient colors={slide.accent} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.heroBadge}><Text style={{ color: '#fff', fontWeight: '800' }}>S</Text></LinearGradient>
             <Text style={styles.premium}>{t('home.premiumBadge')}</Text>
           </View>
-          <Text style={[styles.heroSub, isWide && { fontSize: 30 }]}>{t(`${k}.subtitle`)}</Text>
+          <Text style={[styles.heroSub, isWide && { fontSize: 44 }, isMedium && !isWide && { fontSize: 28 }]}>{t(`${k}.subtitle`)}</Text>
           <Text style={[styles.heroTitle, { fontSize: title, lineHeight: title * 1.1 }]}>{t(`${k}.title`)}</Text>
           <Text style={[styles.heroTitle, { fontSize: title, lineHeight: title * 1.1, color: '#d1d5db' }]}>{t(`${k}.title2`)}</Text>
-          <Text style={[styles.heroDesc, isWide && { fontSize: 24 }]}>{t(`${k}.description`)}</Text>
+          <Text style={[styles.heroDesc, isWide && { fontSize: 32, maxWidth: 680, marginTop: 20 }]}>{t(`${k}.description`)}</Text>
 
-          <Pressable style={styles.heroBtn} onPress={() => router.navigate('/shop')}>
-            <Text style={styles.heroBtnText}>{t('home.shopNow')}</Text>
+          <Pressable style={[styles.heroBtn, isWide && { paddingHorizontal: 44, paddingVertical: 22, marginTop: 40 }]} onPress={() => router.navigate('/shop')}>
+            <Text style={[styles.heroBtnText, isWide && { fontSize: 20 }]}>{t('home.shopNow')}</Text>
             <Ionicons name="chevron-forward" size={18} color="#000" />
           </Pressable>
 
-          <View style={{ flexDirection: 'row', gap: 28, marginTop: 32 }}>
+          <View style={{ flexDirection: 'row', gap: isWide ? 48 : 28, marginTop: isWide ? 56 : 32 }}>
             {[['5000+', t('home.statsAthletes')], ['Premium', t('home.statsQuality')], ['5-Year', t('home.statsWarranty')]].map(([v, l]) => (
               <View key={l}>
-                <Text style={{ color: '#fff', fontSize: isWide ? 24 : 18, fontWeight: '700' }}>{v}</Text>
-                <Text style={{ color: 'rgba(255,255,255,0.8)', fontSize: 13 }}>{l}</Text>
+                <Text style={{ color: '#fff', fontSize: isWide ? 36 : 18, fontWeight: '700' }}>{v}</Text>
+                <Text style={{ color: 'rgba(255,255,255,0.8)', fontSize: isWide ? 18 : 13 }}>{l}</Text>
               </View>
             ))}
           </View>
@@ -272,14 +273,14 @@ export default function Home() {
 
 const styles = StyleSheet.create({
   hero: { borderRadius: 24, justifyContent: 'center', overflow: 'hidden' },
-  heroBadge: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
-  premium: { color: '#fff', fontSize: 13, fontWeight: '800', letterSpacing: 2, textTransform: 'uppercase', opacity: 0.9 },
+  heroBadge: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
+  premium: { color: '#fff', fontSize: 16, fontWeight: '800', letterSpacing: 2, textTransform: 'uppercase', opacity: 0.9 },
   heroSub: { color: '#fff', fontSize: 18, fontWeight: '300', letterSpacing: 1.5, opacity: 0.9, marginBottom: 4 },
   heroTitle: { color: '#fff', fontWeight: '900' },
   heroDesc: { color: '#fff', fontSize: 16, fontWeight: '500', marginTop: 14, maxWidth: 512, opacity: 0.95 },
   heroBtn: { flexDirection: 'row', alignItems: 'center', gap: 10, alignSelf: 'flex-start', backgroundColor: '#fff', paddingHorizontal: 32, paddingVertical: 15, borderRadius: 30, marginTop: 28 },
   heroBtnText: { color: '#000', fontWeight: '800', fontSize: 15, letterSpacing: 1, textTransform: 'uppercase' },
-  arrow: { position: 'absolute', top: '50%', backgroundColor: 'rgba(0,0,0,0.4)', width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  arrow: { position: 'absolute', top: '50%', backgroundColor: 'rgba(0,0,0,0.4)', width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
   dots: { position: 'absolute', bottom: 24, alignSelf: 'center', flexDirection: 'row', gap: 12 },
   dot: { width: 12, height: 12, borderRadius: 6 },
 

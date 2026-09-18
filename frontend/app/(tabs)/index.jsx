@@ -52,7 +52,15 @@ const Hero = () => {
 
   return (
     <View style={{ width: '100%', paddingHorizontal: isWide ? 24 : 16, paddingVertical: 24 }}>
-      <ImageBackground source={slide.img} style={[styles.hero, { minHeight: isWide ? 620 : isMedium ? 540 : 480 }]} imageStyle={{ borderRadius: 24 }} resizeMode="cover">
+      <View style={[styles.hero, { minHeight: isWide ? 620 : isMedium ? 540 : 480 }]}>
+        {/* Même photo floutée en fond (remplit le cadre) + photo entière, non recadrée, au premier plan */}
+        <Image source={slide.img} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={30} />
+        <Image
+          source={slide.img}
+          style={StyleSheet.absoluteFill}
+          contentFit="contain"
+          contentPosition={isWide ? 'right center' : 'center'}
+        />
         <LinearGradient colors={slide.overlay} locations={[0, 0.4, 0.75]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[StyleSheet.absoluteFill, { borderRadius: 24 }]} />
         <View style={{ padding: isWide ? 64 : isMedium ? 48 : 22, paddingBottom: 60 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 20 }}>
@@ -99,7 +107,7 @@ const Hero = () => {
             )
           )}
         </View>
-      </ImageBackground>
+      </View>
     </View>
   );
 };

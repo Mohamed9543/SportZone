@@ -1,16 +1,26 @@
-# React + Vite
+# SportZone — application mobile (React Native + Expo)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Lancer le projet
 
-Currently, two official plugins are available:
+```bash
+# 1. Backend (dans /backend)
+npm install && npm start          # écoute sur le port 5001
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+# 2. Application mobile (dans /frontend)
+npm install
+npx expo start
+```
 
-## React Compiler
+Scannez le QR code avec **Expo Go** (Android / iOS). Le téléphone et le PC doivent être sur le **même Wi-Fi**.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+L'adresse du backend est détectée automatiquement à partir de l'IP de votre PC (port 5001).
+Pour utiliser un backend distant, copiez `.env.example` vers `.env` et renseignez `EXPO_PUBLIC_API_URL`.
+Si le téléphone n'atteint pas le PC, autorisez le port 5001 dans le pare-feu Windows.
 
-## Expanding the ESLint configuration
+## Structure
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- `app/` — écrans (Expo Router) : onglets Accueil / Boutique / Panier / Compte, fiche produit, checkout, suivi, commandes, connexion, inscription
+- `components/` — composants UI réutilisables
+- `context/ShopContext.jsx` — panier, "à garder pour plus tard", authentification (AsyncStorage)
+- `lib/` — client API, services, i18n (fr / en / ar / tn), thème
+- `locales/` — traductions

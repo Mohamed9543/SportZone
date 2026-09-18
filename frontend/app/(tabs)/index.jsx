@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ImageBackground, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image as RNImage, ImageBackground, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -15,10 +15,10 @@ import { fetchFeaturedProducts } from '../../lib/services';
 import { colors } from '../../lib/theme';
 
 const HERO_SLIDES = [
-  { category: 'gym', img: require('../../assets/home/home.jpg'), base: 'rgb(17,24,39)', overlay: ['rgba(17,24,39,1)', 'rgba(17,24,39,0.92)', 'rgba(17,24,39,0)'], accent: ['#dc2626', '#f97316'] },
-  { category: 'swim', img: require('../../assets/home/swim.jpg'), base: 'rgb(23,37,84)', overlay: ['rgba(23,37,84,1)', 'rgba(23,37,84,0.92)', 'rgba(23,37,84,0)'], accent: ['#06b6d4', '#2563eb'] },
-  { category: 'football', img: require('../../assets/home/foot.jpg'), base: 'rgb(20,83,45)', overlay: ['rgba(20,83,45,1)', 'rgba(20,83,45,0.92)', 'rgba(20,83,45,0)'], accent: ['#22c55e', '#059669'] },
-  { category: 'basketball', img: require('../../assets/home/basket.jpg'), base: 'rgb(124,45,18)', overlay: ['rgba(124,45,18,1)', 'rgba(124,45,18,0.92)', 'rgba(124,45,18,0)'], accent: ['#f97316', '#dc2626'] },
+  { category: 'gym', img: require('../../assets/home/home.jpg'), base: 'rgb(17,24,39)', overlay: ['rgba(17,24,39,0.85)', 'rgba(17,24,39,0.45)', 'rgba(17,24,39,0)'], accent: ['#dc2626', '#f97316'] },
+  { category: 'swim', img: require('../../assets/home/swim.jpg'), base: 'rgb(23,37,84)', overlay: ['rgba(23,37,84,0.85)', 'rgba(23,37,84,0.45)', 'rgba(23,37,84,0)'], accent: ['#06b6d4', '#2563eb'] },
+  { category: 'football', img: require('../../assets/home/foot.jpg'), base: 'rgb(20,83,45)', overlay: ['rgba(20,83,45,0.85)', 'rgba(20,83,45,0.45)', 'rgba(20,83,45,0)'], accent: ['#22c55e', '#059669'] },
+  { category: 'basketball', img: require('../../assets/home/basket.jpg'), base: 'rgb(124,45,18)', overlay: ['rgba(124,45,18,0.85)', 'rgba(124,45,18,0.45)', 'rgba(124,45,18,0)'], accent: ['#f97316', '#dc2626'] },
 ];
 
 const SPORTS = [
@@ -38,7 +38,8 @@ const SERVICES = [
 const Hero = () => {
   const router = useRouter();
   const { t } = useTranslation();
-  const { isWide, isMedium } = useLayout();
+  const { isWide, isMedium, width } = useLayout();
+  const { height: winH } = useWindowDimensions();
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
@@ -48,20 +49,17 @@ const Hero = () => {
 
   const slide = HERO_SLIDES[index];
   const k = `home.hero.${slide.category}`;
+  const asset = RNImage.resolveAssetSource(slide.img);
+  const ratioH = asset?.width ? (width - 48) * (asset.height / asset.width) : 620;
+  const heroHeight = isWide ? Math.round(Math.min(Math.max(620, ratioH), Math.max(620, winH * 0.9))) : isMedium ? 540 : 480;
   const title = isWide ? 84 : isMedium ? 64 : 42;
 
   return (
     <View style={{ width: '100%', paddingHorizontal: isWide ? 24 : 16, paddingVertical: 24 }}>
-      <View style={[styles.hero, { minHeight: isWide ? 620 : isMedium ? 540 : 480 }]}>
-        {/* Fond uni de la couleur du slide + photo entière (non recadrée) à droite, fondue dans la couleur */}
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: slide.base }]} />
-        <Image
-          source={slide.img}
-          style={StyleSheet.absoluteFill}
-          contentFit="contain"
-          contentPosition={isWide ? 'right center' : 'center'}
-        />
-        <LinearGradient colors={slide.overlay} locations={[0, isWide ? 0.4 : 0.55, isWide ? 0.62 : 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[StyleSheet.absoluteFill, { borderRadius: 24 }]} />
+      <View style={[styles.hero, { minHeight: heroHeight }]}>
+        {/* Photo sur toute la largeur du slider */}
+        <Image source={slide.img} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="center" />
+        <LinearGradient colors={slide.overlay} locations={[0, 0.4, 0.75]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[StyleSheet.absoluteFill, { borderRadius: 24 }]} />
         <View style={{ padding: isWide ? 64 : isMedium ? 48 : 22, paddingBottom: 60 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 20 }}>
             <LinearGradient colors={slide.accent} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.heroBadge}><Text style={{ color: '#fff', fontWeight: '800' }}>S</Text></LinearGradient>

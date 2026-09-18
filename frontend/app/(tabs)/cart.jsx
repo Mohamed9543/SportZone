@@ -137,23 +137,6 @@ export default function Cart() {
             </View>
           </View>
 
-          {cartTotal > 0 && (
-            <View style={styles.freeBox}>
-              <Text style={{ color: shipping === 0 ? '#4ade80' : '#d1d5db', fontSize: 15, marginBottom: 10, textAlign: 'center' }}>
-                {shipping === 0
-                  ? '🎉 Livraison gratuite pour cette commande !'
-                  : `Plus que ${fmt(FREE_SHIPPING_THRESHOLD - cartTotal)} TND pour profiter de la livraison gratuite`}
-              </Text>
-              <View style={styles.track}>
-                <LinearGradient
-                  colors={shipping === 0 ? ['#16a34a', '#22c55e'] : ['#2563eb', '#9333ea']}
-                  start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
-                  style={[styles.fill, { width: `${Math.min(100, (cartTotal / FREE_SHIPPING_THRESHOLD) * 100)}%` }]}
-                />
-              </View>
-            </View>
-          )}
-
           {stockIssues.length > 0 && (
             <View style={styles.issues}>
               <Text style={{ color: '#f87171', fontWeight: '500', marginBottom: 8 }}>Stock insuffisant pour :</Text>
@@ -330,9 +313,6 @@ export default function Cart() {
 const styles = StyleSheet.create({
   title: { fontSize: 48, fontWeight: '900', marginBottom: 16 },
   stats: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 24 },
-  freeBox: { marginBottom: 32, padding: 18, backgroundColor: 'rgba(17,24,39,0.6)', borderWidth: 1, borderColor: '#1f2937', borderRadius: 14 },
-  track: { height: 8, borderRadius: 4, backgroundColor: '#1f2937', overflow: 'hidden' },
-  fill: { height: 8, borderRadius: 4 },
   sep: { width: 4, height: 4, borderRadius: 2, backgroundColor: '#374151' },
   clear: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: 'rgba(239,68,68,0.2)', borderRadius: 8 },
   issues: { marginBottom: 32, padding: 16, backgroundColor: 'rgba(239,68,68,0.1)', borderWidth: 1, borderColor: 'rgba(239,68,68,0.3)', borderRadius: 12 },

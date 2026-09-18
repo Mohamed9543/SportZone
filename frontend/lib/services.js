@@ -24,3 +24,5 @@ export const fetchRecommendations = async ({ limit = 4, exclude = [] } = {}) =>
 export const fetchNotifications = async () => (await api.get('/notifications')).data;
 
 export const fetchBundles = async () => (await api.get('/bundles')).data.bundles;
+
+export const requestReturn = async (id, { reason, items }) => (await api.post(`/orders/${id}/return`, { reason, items })).data.order;

@@ -149,13 +149,14 @@ const BannerImage = () => (
 
 const ShopBySport = () => {
   const router = useRouter();
-  const { isWide, isMedium, contentWidth } = useLayout();
+  const { isWide, isMedium, width } = useLayout();
+  const pad = isWide ? 24 : 16;
   const cols = isWide ? 4 : isMedium ? 2 : 1;
-  const w = cellWidth(contentWidth, cols, 32);
+  const w = cellWidth(width - pad * 2, cols, 32);
   const go = (category) => router.navigate({ pathname: '/shop', params: { category } });
   return (
     <View style={{ backgroundColor: '#111827', paddingVertical: 64 }}>
-      <Container>
+      <View style={{ width: '100%', paddingHorizontal: pad }}>
         <Text style={[styles.h2, isWide && { fontSize: 48 }]}>SHOP BY SPORT</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 32 }}>
           {SPORTS.map((s) => (
@@ -174,7 +175,7 @@ const ShopBySport = () => {
             </Pressable>
           ))}
         </View>
-      </Container>
+      </View>
     </View>
   );
 };

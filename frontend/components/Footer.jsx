@@ -44,7 +44,7 @@ const Footer = () => {
     [t('nav.shop'), '/shop'],
     [t('footer.categories'), '/shop'],
     [t('footer.newArrivals'), '/shop'],
-    [t('nav.promotions'), '/shop'],
+    [t('nav.promotions'), '/promotions'],
   ];
   const support = [t('footer.contactUs'), t('footer.faq'), t('footer.shipping'), t('footer.returns'), t('footer.orderTracking')];
   const socials = ['logo-facebook', 'logo-instagram', 'logo-twitter', 'logo-linkedin', 'logo-youtube'];

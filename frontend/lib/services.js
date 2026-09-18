@@ -22,3 +22,5 @@ export const fetchAddresses = async () => (await api.get('/auth/addresses')).dat
 export const fetchRecommendations = async ({ limit = 4, exclude = [] } = {}) =>
   (await api.get('/products/recommendations', { params: { limit, exclude: exclude.join(',') || undefined } })).data;
 export const fetchNotifications = async () => (await api.get('/notifications')).data;
+
+export const fetchBundles = async () => (await api.get('/bundles')).data.bundles;

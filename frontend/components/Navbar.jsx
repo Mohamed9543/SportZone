@@ -44,8 +44,8 @@ const Navbar = () => {
   const onSale = params.onSale === 'true';
   const links = [
     { label: t('nav.home'), icon: 'home-outline', go: () => router.navigate('/'), active: pathname === '/' },
-    { label: t('nav.shop'), icon: 'storefront-outline', go: () => router.navigate('/shop'), active: pathname === '/shop' && !onSale },
-    { label: t('nav.promotions'), icon: 'pricetag-outline', go: () => router.navigate({ pathname: '/shop', params: { onSale: 'true' } }), active: pathname === '/shop' && onSale, promo: true },
+    { label: t('nav.shop'), icon: 'storefront-outline', go: () => router.navigate('/shop'), active: pathname === '/shop' },
+    { label: t('nav.promotions'), icon: 'pricetag-outline', go: () => router.navigate('/promotions'), active: pathname === '/promotions', promo: true },
     { label: t('nav.about'), icon: 'information-circle-outline', go: () => router.navigate('/about'), active: pathname === '/about' },
     { label: t('nav.contact'), icon: 'call-outline', go: () => router.navigate('/contact'), active: pathname === '/contact' },
   ];

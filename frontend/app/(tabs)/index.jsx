@@ -157,7 +157,7 @@ const ShopBySport = () => {
   const cols = isWide ? 4 : isMedium ? 2 : 1;
   const [gridW, onGridLayout] = useMeasuredWidth(Math.max(0, useLayout().width - 48 - 20));
   const w = gridW ? cellWidth(gridW, cols, 32) : 0;
-  const go = (category) => router.navigate({ pathname: '/shop', params: { category } });
+  const go = (category) => router.navigate(`/category/${category}`);
   return (
     <View style={{ backgroundColor: '#111827', paddingVertical: 64 }}>
       <View style={{ width: '100%', paddingHorizontal: pad }}>

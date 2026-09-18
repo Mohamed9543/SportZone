@@ -29,6 +29,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="cart" options={{ title: t('nav.cart'), tabBarIcon: icon('cart') }} />
       <Tabs.Screen name="account" options={{ title: t('nav.profile'), tabBarIcon: icon('person') }} />
       <Tabs.Screen name="about" options={{ href: null }} />
+      <Tabs.Screen name="promotions" options={{ href: null }} />
       <Tabs.Screen name="contact" options={{ href: null }} />
     </Tabs>
   );

@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Link, useRouter } from 'expo-router';
 import api, { errorMessage } from '../lib/api';
 import { useShop } from '../context/ShopContext';
-import { Button, ErrorBox, Input } from '../components/ui';
-import { colors } from '../lib/theme';
+import { AuthButton, AuthError, AuthInput, AuthScreen } from '../components/AuthCard';
 
 export default function Signup() {
   const router = useRouter();
@@ -15,8 +14,11 @@ export default function Signup() {
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }));
 
   const validate = () => {
-    if (!form.firstName.trim() || !form.lastName.trim()) return 'Le nom et le prénom sont requis';
+    if (!form.firstName.trim()) return 'Le prénom est requis';
+    if (!form.lastName.trim()) return 'Le nom est requis';
+    if (!form.email.trim()) return "L'email est requis";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return 'Format email invalide';
+    if (!form.password) return 'Le mot de passe est requis';
     if (form.password.length < 6) return 'Le mot de passe doit contenir au moins 6 caractères';
     if (form.password !== form.confirm) return 'Les mots de passe ne correspondent pas';
     return '';
@@ -35,7 +37,6 @@ export default function Signup() {
         password: form.password,
         phone: form.phone,
       });
-      // L'API renvoie directement un token : l'utilisateur est connecté après l'inscription.
       if (data.token && data.user) await login(data.user, data.token);
       router.replace('/');
     } catch (e) {
@@ -46,22 +47,21 @@ export default function Signup() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={{ padding: 20 }} keyboardShouldPersistTaps="handled">
-        <Text style={{ color: colors.text, fontSize: 26, fontWeight: '800', marginBottom: 20 }}>Créer un compte</Text>
-        <ErrorBox message={error} />
-        <Input label="Prénom" value={form.firstName} onChangeText={set('firstName')} autoCapitalize="words" />
-        <Input label="Nom" value={form.lastName} onChangeText={set('lastName')} autoCapitalize="words" />
-        <Input label="Email" value={form.email} onChangeText={set('email')} keyboardType="email-address" />
-        <Input label="Téléphone" value={form.phone} onChangeText={set('phone')} keyboardType="phone-pad" />
-        <Input label="Mot de passe" value={form.password} onChangeText={set('password')} secureTextEntry />
-        <Input label="Confirmer le mot de passe" value={form.confirm} onChangeText={set('confirm')} secureTextEntry />
-        <Button title="Créer mon compte" onPress={submit} loading={loading} />
-        <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 20, gap: 6 }}>
-          <Text style={{ color: colors.muted }}>Déjà membre ?</Text>
-          <Link href="/login" replace style={{ color: colors.primary, fontWeight: '600' }}>Se connecter</Link>
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+    <AuthScreen subtitle="Créer ton compte">
+      <AuthError message={error} />
+      <View style={{ flexDirection: 'row', gap: 16 }}>
+        <AuthInput style={{ flex: 1 }} value={form.firstName} onChangeText={set('firstName')} placeholder="Prénom" autoCapitalize="words" editable={!loading} />
+        <AuthInput style={{ flex: 1 }} value={form.lastName} onChangeText={set('lastName')} placeholder="Nom" autoCapitalize="words" editable={!loading} />
+      </View>
+      <AuthInput value={form.email} onChangeText={set('email')} placeholder="Email" keyboardType="email-address" editable={!loading} />
+      <AuthInput value={form.phone} onChangeText={set('phone')} placeholder="Numéro de téléphone" keyboardType="phone-pad" editable={!loading} />
+      <AuthInput value={form.password} onChangeText={set('password')} placeholder="Mot de passe" secure editable={!loading} />
+      <AuthInput value={form.confirm} onChangeText={set('confirm')} placeholder="Confirmer le mot de passe" secure editable={!loading} />
+      <AuthButton title="Créer mon compte" loading={loading} onPress={submit} />
+      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 32 }}>
+        <Text style={{ color: '#94a3b8' }}>Déjà membre ?</Text>
+        <Link href="/login" replace style={{ color: '#3b82f6', fontWeight: '600' }}>Se connecter</Link>
+      </View>
+    </AuthScreen>
   );
 }

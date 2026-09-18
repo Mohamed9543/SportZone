@@ -3,6 +3,7 @@ import { FlatList, ScrollView, StyleSheet, Text, TextInput, View } from 'react-n
 import { useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import ProductCard from '../../components/ProductCard';
+import Footer from '../../components/Footer';
 import { Chip, Empty, ErrorBox, Loader } from '../../components/ui';
 import { errorMessage } from '../../lib/api';
 import { fetchProducts } from '../../lib/services';
@@ -109,7 +110,7 @@ export default function Shop() {
         onEndReachedThreshold={0.4}
         onEndReached={() => { if (!loading && !loadingMore && page < totalPages) load(page + 1); }}
         ListEmptyComponent={loading ? <Loader /> : <Empty emoji="🔍" title="Aucun produit trouvé" subtitle="Essayez d'autres filtres" />}
-        ListFooterComponent={loadingMore ? <Text style={{ color: colors.muted, textAlign: 'center', padding: 12 }}>Chargement…</Text> : null}
+        ListFooterComponent={<View style={{ marginHorizontal: -16, marginBottom: -16 }}>{loadingMore ? <Text style={{ color: colors.muted, textAlign: 'center', padding: 12 }}>Chargement…</Text> : null}<Footer /></View>}
       />
     </View>
   );

@@ -69,11 +69,19 @@ const Navbar = () => {
           </Circle>
         )}
 
-        <Pressable onPress={() => router.navigate('/account')}>
-          <LinearGradient colors={['#2563eb', '#7e22ce']} style={styles.avatar}>
-            <Text style={styles.avatarText}>{(user?.firstName?.[0] || user?.email?.[0] || 'S').toUpperCase()}</Text>
-          </LinearGradient>
-        </Pressable>
+        {user ? (
+          <Pressable onPress={() => router.navigate('/account')}>
+            <LinearGradient colors={['#2563eb', '#7e22ce']} style={styles.avatar}>
+              <Text style={styles.avatarText}>{(user.firstName?.[0] || user.email?.[0] || 'S').toUpperCase()}</Text>
+            </LinearGradient>
+          </Pressable>
+        ) : (
+          <Pressable onPress={() => router.push('/login')}>
+            <LinearGradient colors={['#2563eb', '#9333ea']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.login}>
+              <Text style={styles.loginText}>Connexion</Text>
+            </LinearGradient>
+          </Pressable>
+        )}
       </View>
     </View>
   );
@@ -95,6 +103,8 @@ const styles = StyleSheet.create({
   langText: { color: '#d1d5db', fontSize: 11, fontWeight: '800' },
   badge: { position: 'absolute', top: -6, right: -6, minWidth: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
   badgeText: { color: '#fff', fontSize: 10, fontWeight: '800' },
+  login: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 12 },
+  loginText: { color: '#fff', fontWeight: '700', fontSize: 13 },
   avatar: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#3b82f6' },
   avatarText: { color: '#fff', fontWeight: '800', fontSize: 16 },
 });

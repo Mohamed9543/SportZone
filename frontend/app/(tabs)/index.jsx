@@ -6,6 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import ProductCard from '../../components/ProductCard';
+import Footer from '../../components/Footer';
 import { FloatingBolt, RecentlyViewed, RecommendedProducts } from '../../components/Sections';
 import { ErrorBox, Loader } from '../../components/ui';
 import { errorMessage } from '../../lib/api';
@@ -160,6 +161,7 @@ const Services = () => (
 );
 
 export default function Home() {
+  const router = useRouter();
   const scrollRef = useRef(null);
   const [featured, setFeatured] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -191,7 +193,7 @@ export default function Home() {
       <Banner />
       <ShopBySport />
 
-      <View style={[styles.section, { backgroundColor: colors.card2, paddingHorizontal: 16 }]}>
+      <View style={[styles.section, { backgroundColor: '#1f2937', paddingHorizontal: 16 }]}>
         <Text style={[styles.h2, { fontSize: 26, textTransform: 'none', marginBottom: 6 }]}>Produits en Vedette</Text>
         <Text style={{ color: colors.muted, textAlign: 'center', marginBottom: 6 }}>Découvrez notre sélection de produits les plus populaires</Text>
         <Text style={{ color: colors.muted, textAlign: 'center', fontSize: 12, marginBottom: 24 }}>
@@ -203,6 +205,13 @@ export default function Home() {
             {featured.map((p) => <ProductCard key={p._id || p.id} product={p} />)}
           </View>
         )}
+        {featured.length >= 8 && (
+          <Pressable onPress={() => router.navigate('/shop')} style={{ alignSelf: 'center', marginTop: 32 }}>
+            <LinearGradient colors={['#9333ea', '#2563eb']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 32, paddingVertical: 13, borderRadius: 30 }}>
+              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>Voir tous les produits ({featured.length}+)</Text>
+            </LinearGradient>
+          </Pressable>
+        )}
       </View>
 
       <View style={{ backgroundColor: '#000', paddingBottom: 24 }}>
@@ -211,6 +220,7 @@ export default function Home() {
       </View>
 
       <Services />
+      <Footer />
     </ScrollView>
     <FloatingBolt onPress={() => scrollRef.current?.scrollTo({ y: 0, animated: true })} />
     </View>

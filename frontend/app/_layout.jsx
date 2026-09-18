@@ -5,6 +5,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import '../lib/i18n';
 import ShopProvider from '../context/ShopContext';
+import Navbar from '../components/Navbar';
 import { colors } from '../lib/theme';
 
 export default function RootLayout() {
@@ -15,9 +16,8 @@ export default function RootLayout() {
           <StatusBar style="light" />
           <Stack
             screenOptions={{
-              headerStyle: { backgroundColor: colors.bg },
-              headerTintColor: colors.text,
-              headerTitleStyle: { fontWeight: '700' },
+              // Même Navbar que le site sur tous les écrans (les onglets utilisent déjà la leur).
+              header: () => <Navbar />,
               contentStyle: { backgroundColor: colors.bg },
             }}
           >

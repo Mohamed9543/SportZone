@@ -165,7 +165,7 @@ export default function ProductDetail() {
             data={related}
             keyExtractor={(p) => p._id || p.id}
             contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
-            renderItem={({ item }) => <ProductCard product={item} width={160} />}
+            renderItem={({ item }) => <ProductCard product={item} width={290} />}
           />
         </View>
       )}

@@ -102,12 +102,10 @@ export default function Shop() {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <FlatList
         data={products}
-        numColumns={2}
         keyExtractor={(p) => p._id || p.id}
         ListHeaderComponent={header}
-        columnWrapperStyle={{ gap: 12 }}
-        contentContainerStyle={{ padding: 16, gap: 12 }}
-        renderItem={({ item }) => <View style={{ flex: 1 }}><ProductCard product={item} /></View>}
+        contentContainerStyle={{ padding: 16, gap: 20 }}
+        renderItem={({ item }) => <ProductCard product={item} />}
         onEndReachedThreshold={0.4}
         onEndReached={() => { if (!loading && !loadingMore && page < totalPages) load(page + 1); }}
         ListEmptyComponent={loading ? <Loader /> : <Empty emoji="🔍" title="Aucun produit trouvé" subtitle="Essayez d'autres filtres" />}

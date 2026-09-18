@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Image as RNImage, ImageBackground, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { ImageBackground, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -15,10 +15,10 @@ import { fetchFeaturedProducts } from '../../lib/services';
 import { colors } from '../../lib/theme';
 
 const HERO_SLIDES = [
-  { category: 'gym', img: require('../../assets/home/home.jpg'), base: 'rgb(17,24,39)', overlay: ['rgba(17,24,39,0.85)', 'rgba(17,24,39,0.45)', 'rgba(17,24,39,0)'], accent: ['#dc2626', '#f97316'] },
-  { category: 'swim', img: require('../../assets/home/swim.jpg'), base: 'rgb(23,37,84)', overlay: ['rgba(23,37,84,0.85)', 'rgba(23,37,84,0.45)', 'rgba(23,37,84,0)'], accent: ['#06b6d4', '#2563eb'] },
-  { category: 'football', img: require('../../assets/home/foot.jpg'), base: 'rgb(20,83,45)', overlay: ['rgba(20,83,45,0.85)', 'rgba(20,83,45,0.45)', 'rgba(20,83,45,0)'], accent: ['#22c55e', '#059669'] },
-  { category: 'basketball', img: require('../../assets/home/basket.jpg'), base: 'rgb(124,45,18)', overlay: ['rgba(124,45,18,0.85)', 'rgba(124,45,18,0.45)', 'rgba(124,45,18,0)'], accent: ['#f97316', '#dc2626'] },
+  { category: 'gym', img: require('../../assets/home/home.jpg'), ratio: 3289 / 4933, base: 'rgb(17,24,39)', overlay: ['rgba(17,24,39,0.85)', 'rgba(17,24,39,0.45)', 'rgba(17,24,39,0)'], accent: ['#dc2626', '#f97316'] },
+  { category: 'swim', img: require('../../assets/home/swim.jpg'), ratio: 3036 / 4048, base: 'rgb(23,37,84)', overlay: ['rgba(23,37,84,0.85)', 'rgba(23,37,84,0.45)', 'rgba(23,37,84,0)'], accent: ['#06b6d4', '#2563eb'] },
+  { category: 'football', img: require('../../assets/home/foot.jpg'), ratio: 2592 / 3888, base: 'rgb(20,83,45)', overlay: ['rgba(20,83,45,0.85)', 'rgba(20,83,45,0.45)', 'rgba(20,83,45,0)'], accent: ['#22c55e', '#059669'] },
+  { category: 'basketball', img: require('../../assets/home/basket.jpg'), ratio: 2849 / 4273, base: 'rgb(124,45,18)', overlay: ['rgba(124,45,18,0.85)', 'rgba(124,45,18,0.45)', 'rgba(124,45,18,0)'], accent: ['#f97316', '#dc2626'] },
 ];
 
 const SPORTS = [
@@ -49,8 +49,7 @@ const Hero = () => {
 
   const slide = HERO_SLIDES[index];
   const k = `home.hero.${slide.category}`;
-  const asset = RNImage.resolveAssetSource(slide.img);
-  const ratioH = asset?.width ? (width - 48) * (asset.height / asset.width) : 620;
+  const ratioH = (width - 48) * slide.ratio;
   const heroHeight = isWide ? Math.round(Math.min(Math.max(620, ratioH), Math.max(620, winH * 0.9))) : isMedium ? 540 : 480;
   const title = isWide ? 84 : isMedium ? 64 : 42;
 

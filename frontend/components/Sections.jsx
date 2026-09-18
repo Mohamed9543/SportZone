@@ -19,11 +19,11 @@ const Stars1 = ({ rating }) => (
 );
 
 // « Nos coups de cœur » / « Recommandé pour vous » — cartes compactes (RecommendedProducts du site).
-export const RecommendedProducts = ({ title = 'Recommandé pour vous', exclude = [], limit = 4, noBorder }) => {
+export const RecommendedProducts = ({ title = 'Recommandé pour vous', exclude = [], limit = 4, noBorder, columns }) => {
   const router = useRouter();
   const { isWide } = useLayout();
   const [gridW, onGridLayout] = useMeasuredWidth(Math.max(0, Math.min(useLayout().width, 1280) - 48 - 20));
-  const cols = isWide ? 4 : 2;
+  const cols = columns || (isWide ? 4 : 2);
   const cardW = gridW ? cellWidth(gridW, cols, 20) : 0;
   const { addToCart, user } = useShop();
   const [products, setProducts] = useState([]);

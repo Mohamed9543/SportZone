@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter, usePathname, useGlobalSearchParams } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useShop } from '../context/ShopContext';
 import { SUPPORTED_LANGUAGES, setLanguage } from '../lib/i18n';
-import { fetchNotifications } from '../lib/services';
+import NotificationBell from './NotificationBell';
 import { GradientText, useLayout } from './Layout';
 
 const Circle = ({ children, onPress }) => (
@@ -29,13 +29,6 @@ const Navbar = () => {
   const { t, i18n } = useTranslation();
   const { cartCount, user } = useShop();
   const { isWide, isMedium } = useLayout();
-  const [unread, setUnread] = useState(0);
-
-  useEffect(() => {
-    if (!user) return setUnread(0);
-    fetchNotifications().then((d) => setUnread(d.unreadCount || 0)).catch(() => {});
-  }, [user]);
-
   const nextLanguage = () => {
     const i = SUPPORTED_LANGUAGES.indexOf(i18n.language);
     setLanguage(SUPPORTED_LANGUAGES[(i + 1) % SUPPORTED_LANGUAGES.length]);
@@ -82,12 +75,7 @@ const Navbar = () => {
             {cartCount > 0 && <Badge value={cartCount} />}
           </Circle>
 
-          {user && (
-            <Circle onPress={() => router.navigate('/orders')}>
-              <Ionicons name="notifications-outline" size={20} color="#d1d5db" />
-              {unread > 0 && <Badge value={unread} colors={['#ef4444', '#ef4444']} />}
-            </Circle>
-          )}
+          {user && <NotificationBell />}
 
           {user ? (
             <Pressable onPress={() => router.navigate('/account')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>

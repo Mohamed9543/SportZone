@@ -26,3 +26,6 @@ export const fetchNotifications = async () => (await api.get('/notifications')).
 export const fetchBundles = async () => (await api.get('/bundles')).data.bundles;
 
 export const requestReturn = async (id, { reason, items }) => (await api.post(`/orders/${id}/return`, { reason, items })).data.order;
+
+export const markNotificationRead = async (id) => (await api.put(`/notifications/${id}/read`)).data.notification;
+export const markAllNotificationsRead = async () => { await api.put('/notifications/read-all'); };

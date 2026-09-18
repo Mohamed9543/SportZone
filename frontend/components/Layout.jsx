@@ -59,11 +59,12 @@ export const GradientText = ({ children, colors = ['#60a5fa', '#c084fc', '#f472b
 };
 
 // Largeur réelle d'un conteneur (hors barre de défilement) : évite qu'une grille déborde et passe à la ligne.
-export const useMeasuredWidth = () => {
+export const useMeasuredWidth = (fallback = 0) => {
   const [w, setW] = useState(0);
   const onLayout = (e) => {
     const next = Math.floor(e.nativeEvent.layout.width);
     setW((prev) => (prev === next ? prev : next));
   };
-  return [w, onLayout];
+  // Tant que la mesure n'est pas disponible, on utilise une largeur de secours (jamais de grille invisible).
+  return [w || fallback, onLayout];
 };

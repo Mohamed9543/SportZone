@@ -155,14 +155,14 @@ const ShopBySport = () => {
   const { isWide, isMedium, width } = useLayout();
   const pad = isWide ? 24 : 16;
   const cols = isWide ? 4 : isMedium ? 2 : 1;
-  const [gridW, onGridLayout] = useMeasuredWidth();
+  const [gridW, onGridLayout] = useMeasuredWidth(Math.max(0, useLayout().width - 48 - 20));
   const w = gridW ? cellWidth(gridW, cols, 32) : 0;
   const go = (category) => router.navigate({ pathname: '/shop', params: { category } });
   return (
     <View style={{ backgroundColor: '#111827', paddingVertical: 64 }}>
       <View style={{ width: '100%', paddingHorizontal: pad }}>
         <Text style={[styles.h2, isWide && { fontSize: 48 }]}>SHOP BY SPORT</Text>
-        <View onLayout={onGridLayout} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 32, opacity: w ? 1 : 0 }}>
+        <View onLayout={onGridLayout} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 32, width: '100%' }}>
           {SPORTS.map((s) => (
             <Pressable key={s.title} onPress={() => go(s.title)} style={[styles.sport, { width: w, height: isWide ? 384 : 320 }]}>
               <LinearGradient colors={s.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
@@ -186,14 +186,14 @@ const ShopBySport = () => {
 
 const Services = () => {
   const { isWide, isMedium } = useLayout();
-  const [gridW, onGridLayout] = useMeasuredWidth();
+  const [gridW, onGridLayout] = useMeasuredWidth(Math.max(0, useLayout().width - 48 - 20));
   const cols = isWide ? 4 : isMedium ? 2 : 1;
   const w = gridW ? cellWidth(gridW, cols, 32) : 0;
   return (
     <View style={{ backgroundColor: '#111827', paddingVertical: 64 }}>
       <Container>
         <Text style={[styles.h2, { fontSize: isWide ? 36 : 28 }]}>WHY CHOOSE US</Text>
-        <View onLayout={onGridLayout} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 32, opacity: w ? 1 : 0 }}>
+        <View onLayout={onGridLayout} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 32, width: '100%' }}>
           {SERVICES.map((s) => (
             <View key={s.title} style={[styles.service, { width: w }]}>
               <Ionicons name={s.icon} size={48} color={colors.primary} style={{ marginBottom: 14 }} />
@@ -211,7 +211,7 @@ export default function Home() {
   const router = useRouter();
   const scrollRef = useRef(null);
   const { gridCols } = useLayout();
-  const [gridW, onGridLayout] = useMeasuredWidth();
+  const [gridW, onGridLayout] = useMeasuredWidth(Math.max(0, Math.min(useLayout().width, 1280) - 48 - 20));
   const [featured, setFeatured] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -253,7 +253,7 @@ export default function Home() {
             </Text>
             <ErrorBox message={error} />
             {loading ? <View style={{ height: 120 }}><Loader /></View> : (
-              <View onLayout={onGridLayout} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 24, opacity: cardW ? 1 : 0 }}>
+              <View onLayout={onGridLayout} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 24, width: '100%' }}>
                 {featured.map((p) => <ProductCard key={p._id || p.id} product={p} width={cardW} />)}
               </View>
             )}

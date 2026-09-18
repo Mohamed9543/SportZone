@@ -22,7 +22,7 @@ const Stars1 = ({ rating }) => (
 export const RecommendedProducts = ({ title = 'Recommandé pour vous', exclude = [], limit = 4, noBorder }) => {
   const router = useRouter();
   const { isWide } = useLayout();
-  const [gridW, onGridLayout] = useMeasuredWidth();
+  const [gridW, onGridLayout] = useMeasuredWidth(Math.max(0, Math.min(useLayout().width, 1280) - 48 - 20));
   const cols = isWide ? 4 : 2;
   const cardW = gridW ? cellWidth(gridW, cols, 20) : 0;
   const { addToCart, user } = useShop();
@@ -65,7 +65,7 @@ export const RecommendedProducts = ({ title = 'Recommandé pour vous', exclude =
       {loading ? (
         <ActivityIndicator color="#a855f7" style={{ paddingVertical: 30 }} />
       ) : (
-        <View onLayout={onGridLayout} style={[styles.grid, { opacity: cardW ? 1 : 0 }]}>
+        <View onLayout={onGridLayout} style={[styles.grid, { width: '100%' }]}>
           {products.map((p) => (
             <View key={p._id} style={[styles.card, { width: cardW }]}>
               <Pressable onPress={() => router.push(`/product/${p._id}`)}>

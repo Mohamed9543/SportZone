@@ -94,7 +94,7 @@ export default function Shop() {
   const params = useLocalSearchParams();
   const { addToCart } = useShop();
   const { isMedium, gridCols } = useLayout();
-  const [gridW, onGridLayout] = useMeasuredWidth();
+  const [gridW, onGridLayout] = useMeasuredWidth(Math.max(0, Math.min(useLayout().width, 1280) - 48 - 20));
   const scrollRef = useRef(null);
 
   const SORT_OPTIONS = [
@@ -224,7 +224,7 @@ export default function Shop() {
             </View>
           ) : products.length > 0 ? (
             <>
-              <View onLayout={onGridLayout} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 24, opacity: cardW ? 1 : 0 }}>
+              <View onLayout={onGridLayout} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 24, width: '100%' }}>
                 {products.map((p) => <ShopCard key={p._id} p={p} width={cardW} t={t} onAdd={handleAdd} />)}
               </View>
               {totalPages > 1 && (

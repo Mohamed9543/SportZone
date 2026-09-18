@@ -19,7 +19,7 @@ const Stars1 = ({ rating }) => (
 );
 
 // « Nos coups de cœur » / « Recommandé pour vous » — cartes compactes (RecommendedProducts du site).
-export const RecommendedProducts = ({ title = 'Recommandé pour vous', exclude = [], limit = 4, noBorder, columns }) => {
+export const RecommendedProducts = ({ title = 'Recommandé pour vous', exclude = [], limit = 4, noBorder, columns, compact }) => {
   const router = useRouter();
   const { isWide } = useLayout();
   const [gridW, onGridLayout] = useMeasuredWidth(Math.max(0, Math.min(useLayout().width, 1280) - 48 - 20));
@@ -57,7 +57,7 @@ export const RecommendedProducts = ({ title = 'Recommandé pour vous', exclude =
   };
 
   return (
-    <View style={[styles.block, noBorder && { borderTopWidth: 0, marginTop: 0 }]}>
+    <View style={[styles.block, noBorder && { borderTopWidth: 0, marginTop: 0 }, compact && { paddingTop: 0 }]}>
       <View style={styles.head}>
         <Ionicons name="sparkles-outline" size={24} color="#c084fc" />
         <Text style={styles.h2}>{personalized ? title : 'Nos coups de cœur'}</Text>
@@ -69,7 +69,7 @@ export const RecommendedProducts = ({ title = 'Recommandé pour vous', exclude =
           {products.map((p) => (
             <View key={p._id} style={[styles.card, { width: cardW }]}>
               <Pressable onPress={() => router.push(`/product/${p._id}`)}>
-                <Image source={{ uri: productImage(p) }} style={styles.cardImg} contentFit="cover" />
+                <Image source={{ uri: productImage(p) }} style={[styles.cardImg, compact && { height: 130 }]} contentFit="cover" />
               </Pressable>
               <View style={{ padding: 14 }}>
                 <Text style={styles.name} numberOfLines={1}>{p.name}</Text>

@@ -30,7 +30,7 @@ export const Container = ({ children, style }) => {
 };
 
 // Texte en dégradé (bg-clip-text). Web : CSS natif ; mobile : masque dégradé.
-export const GradientText = ({ children, colors = ['#60a5fa', '#c084fc', '#f472b6'], style }) => {
+export const GradientText = ({ children, colors = ['#60a5fa', '#c084fc', '#f472b6'], style, align = 'flex-start' }) => {
   if (Platform.OS === 'web') {
     return (
       <Text
@@ -41,7 +41,8 @@ export const GradientText = ({ children, colors = ['#60a5fa', '#c084fc', '#f472b
             backgroundImage: `linear-gradient(to right, ${colors.join(', ')})`,
             WebkitBackgroundClip: 'text',
             backgroundClip: 'text',
-            alignSelf: 'flex-start',
+            alignSelf: align,
+            textAlign: align === 'center' ? 'center' : undefined,
           },
         ]}
       >

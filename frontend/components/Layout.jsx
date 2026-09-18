@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import MaskedView from '@react-native-masked-view/masked-view';
 import { Platform, Text, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -56,4 +56,14 @@ export const GradientText = ({ children, colors = ['#60a5fa', '#c084fc', '#f472b
       </LinearGradient>
     </MaskedView>
   );
+};
+
+// Largeur réelle d'un conteneur (hors barre de défilement) : évite qu'une grille déborde et passe à la ligne.
+export const useMeasuredWidth = () => {
+  const [w, setW] = useState(0);
+  const onLayout = (e) => {
+    const next = Math.floor(e.nativeEvent.layout.width);
+    setW((prev) => (prev === next ? prev : next));
+  };
+  return [w, onLayout];
 };

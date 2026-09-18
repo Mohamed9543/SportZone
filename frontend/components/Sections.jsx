@@ -9,7 +9,7 @@ import { fetchProductById, fetchRecommendations } from '../lib/services';
 import { useRecentlyViewed } from '../lib/recent';
 import { productImage } from './ProductCard';
 import { colors, formatPrice, GRADIENT_BTN } from '../lib/theme';
-import { cellWidth, useLayout } from './Layout';
+import { cellWidth, useLayout, useMeasuredWidth } from './Layout';
 
 const Stars1 = ({ rating }) => (
   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
@@ -21,9 +21,10 @@ const Stars1 = ({ rating }) => (
 // « Nos coups de cœur » / « Recommandé pour vous » — cartes compactes (RecommendedProducts du site).
 export const RecommendedProducts = ({ title = 'Recommandé pour vous', exclude = [], limit = 4, noBorder }) => {
   const router = useRouter();
-  const { isWide, contentWidth } = useLayout();
+  const { isWide } = useLayout();
+  const [gridW, onGridLayout] = useMeasuredWidth();
   const cols = isWide ? 4 : 2;
-  const cardW = cellWidth(contentWidth, cols, 20);
+  const cardW = gridW ? cellWidth(gridW, cols, 20) : 0;
   const { addToCart, user } = useShop();
   const [products, setProducts] = useState([]);
   const [personalized, setPersonalized] = useState(false);
@@ -64,7 +65,7 @@ export const RecommendedProducts = ({ title = 'Recommandé pour vous', exclude =
       {loading ? (
         <ActivityIndicator color="#a855f7" style={{ paddingVertical: 30 }} />
       ) : (
-        <View style={styles.grid}>
+        <View onLayout={onGridLayout} style={[styles.grid, { opacity: cardW ? 1 : 0 }]}>
           {products.map((p) => (
             <View key={p._id} style={[styles.card, { width: cardW }]}>
               <Pressable onPress={() => router.push(`/product/${p._id}`)}>

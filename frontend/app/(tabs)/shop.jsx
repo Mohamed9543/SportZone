@@ -8,7 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { useShop } from '../../context/ShopContext';
 import Footer from '../../components/Footer';
-import { Container, GradientText, cellWidth, useLayout } from '../../components/Layout';
+import { Container, GradientText, cellWidth, useLayout, useMeasuredWidth } from '../../components/Layout';
 import { productImage } from '../../components/ProductCard';
 import { ErrorBox } from '../../components/ui';
 import { errorMessage } from '../../lib/api';
@@ -93,7 +93,8 @@ export default function Shop() {
   const { t } = useTranslation();
   const params = useLocalSearchParams();
   const { addToCart } = useShop();
-  const { isMedium, gridCols, contentWidth } = useLayout();
+  const { isMedium, gridCols } = useLayout();
+  const [gridW, onGridLayout] = useMeasuredWidth();
   const scrollRef = useRef(null);
 
   const SORT_OPTIONS = [
@@ -175,7 +176,7 @@ export default function Shop() {
   };
 
   const handleAdd = (p) => addToCart({ id: p._id, name: p.name, price: p.price, image: productImage(p), category: p.category, brand: p.brand }, 1);
-  const cardW = cellWidth(contentWidth, gridCols, 24);
+  const cardW = gridW ? cellWidth(gridW, gridCols, 24) : 0;
   const currentSort = SORT_OPTIONS.find((o) => o.value === sort) || SORT_OPTIONS[0];
   const cats = category !== 'Toutes' && !CATEGORIES.includes(category) ? [...CATEGORIES, category] : CATEGORIES;
 
@@ -223,7 +224,7 @@ export default function Shop() {
             </View>
           ) : products.length > 0 ? (
             <>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 24 }}>
+              <View onLayout={onGridLayout} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 24, opacity: cardW ? 1 : 0 }}>
                 {products.map((p) => <ShopCard key={p._id} p={p} width={cardW} t={t} onAdd={handleAdd} />)}
               </View>
               {totalPages > 1 && (

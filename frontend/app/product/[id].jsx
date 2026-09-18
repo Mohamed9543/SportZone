@@ -2,12 +2,12 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import MaskedView from '@react-native-masked-view/masked-view';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useShop } from '../../context/ShopContext';
 import { productImage } from '../../components/ProductCard';
 import Footer from '../../components/Footer';
+import { Container, GradientText as GT, cellWidth, useLayout } from '../../components/Layout';
 import { FloatingBolt, RecentlyViewed, RecommendedProducts } from '../../components/Sections';
 import { Button, Empty, ErrorBox, GradientScreen, Loader } from '../../components/ui';
 import api, { errorMessage, resolveImageUrl } from '../../lib/api';
@@ -17,13 +17,7 @@ import { colors } from '../../lib/theme';
 
 const dt = (n) => `${Number(n || 0).toLocaleString('en-US')} DT`;
 
-const GradientText = ({ children, style }) => (
-  <MaskedView maskElement={<Text style={[styles.title, style]}>{children}</Text>}>
-    <LinearGradient colors={['#60a5fa', '#c084fc', '#f472b6']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}>
-      <Text style={[styles.title, style, { opacity: 0 }]}>{children}</Text>
-    </LinearGradient>
-  </MaskedView>
-);
+const GradientText = ({ children }) => <GT style={styles.title}>{children}</GT>;
 
 const OptionChip = ({ label, active, onPress }) => (
   <Pressable onPress={onPress} style={[styles.opt, active && styles.optActive]}>
@@ -49,7 +43,7 @@ export default function ProductDetail() {
   const [inWishlist, setInWishlist] = useState(false);
   const [wishBusy, setWishBusy] = useState(false);
   const [wishMsg, setWishMsg] = useState('');
-  const [width, setWidth] = useState(0);
+  const { isWide } = useLayout();
 
   useEffect(() => {
     let cancelled = false;
@@ -138,13 +132,15 @@ export default function ProductDetail() {
 
   return (
     <GradientScreen>
-      <ScrollView ref={scrollRef} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
-        <View style={{ padding: 16, paddingTop: 20 }}>
+      <ScrollView ref={scrollRef}>
+        <Container style={{ paddingTop: 20, paddingBottom: 8 }}>
           <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/shop'))} style={styles.back}>
             <Ionicons name="chevron-back" size={20} color="#9ca3af" />
             <Text style={{ color: '#9ca3af', fontSize: 15 }}>Retour à la boutique</Text>
           </Pressable>
 
+          <View style={isWide ? { flexDirection: 'row', gap: 64, alignItems: 'flex-start' } : undefined}>
+          <View style={isWide ? { flex: 1 } : undefined}>
           {/* Galerie */}
           <View style={styles.gallery}>
             <Image source={{ uri: resolveImageUrl(images[selectedImage]?.url) }} style={{ width: '100%', aspectRatio: 1 }} contentFit="cover" />
@@ -184,8 +180,9 @@ export default function ProductDetail() {
             <Text style={{ color: '#9ca3af', fontSize: 14 }}>Marque: <Text style={{ color: '#fff', fontWeight: '500' }}>{product.brand}</Text></Text>
           </View>
 
+          </View>
           {/* Infos */}
-          <View style={{ marginTop: 28 }}>
+          <View style={isWide ? { flex: 1 } : { marginTop: 28 }}>
             <View style={styles.catPill}>
               <Ionicons name="pricetag-outline" size={16} color="#c084fc" />
               <Text style={{ color: '#c084fc', fontWeight: '500', fontSize: 14 }}>{product.category}</Text>
@@ -280,6 +277,7 @@ export default function ProductDetail() {
               <Text style={{ color: '#d1d5db', fontSize: 17, lineHeight: 27, marginTop: 14 }}>{product.description}</Text>
             </View>
           </View>
+          </View>
 
           {/* Avis */}
           <View style={[styles.section, { marginTop: 40, paddingTop: 30 }]}>
@@ -326,11 +324,13 @@ export default function ProductDetail() {
               />
             </View>
           )}
-        </View>
+        </Container>
 
-        <RecommendedProducts exclude={[String(product._id || id)]} />
-        <View style={{ height: 24 }} />
-        <RecentlyViewed exclude={String(product._id || id)} refreshKey={id} />
+        <Container>
+          <RecommendedProducts exclude={[String(product._id || id)]} />
+          <View style={{ height: 24 }} />
+          <RecentlyViewed exclude={String(product._id || id)} refreshKey={id} />
+        </Container>
         <View style={{ height: 40 }} />
         <Footer />
       </ScrollView>
@@ -349,7 +349,7 @@ const styles = StyleSheet.create({
   availBox: { backgroundColor: 'rgba(17,24,39,0.5)', borderRadius: 16, padding: 16, borderWidth: 1, borderColor: '#1f2937', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 6 },
   availDot: { width: 12, height: 12, borderRadius: 6 },
   catPill: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', backgroundColor: 'rgba(17,24,39,0.5)', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, marginBottom: 16 },
-  title: { fontSize: 40, fontWeight: '900', lineHeight: 46, color: '#000' },
+  title: { fontSize: 44, fontWeight: '900', lineHeight: 50 },
   ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 22, flexWrap: 'wrap' },
   priceBox: { paddingVertical: 24, borderTopWidth: 1, borderBottomWidth: 1, borderColor: '#1f2937', marginTop: 24 },
   price: { color: '#fff', fontSize: 56, fontWeight: '900' },

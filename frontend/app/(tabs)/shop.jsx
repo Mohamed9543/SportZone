@@ -4,6 +4,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import ProductCard from '../../components/ProductCard';
 import Footer from '../../components/Footer';
+import { Container, cellWidth, useLayout } from '../../components/Layout';
 import { Chip, Empty, ErrorBox, Loader } from '../../components/ui';
 import { errorMessage } from '../../lib/api';
 import { fetchProducts } from '../../lib/services';
@@ -33,6 +34,8 @@ export default function Shop() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState('');
   const requestId = useRef(0);
+  const { gridCols, contentWidth } = useLayout();
+  const cardW = cellWidth(contentWidth, gridCols, 24);
 
   // Les paramètres d'URL (depuis l'accueil) pilotent les filtres.
   useEffect(() => {
@@ -102,15 +105,22 @@ export default function Shop() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <FlatList
+        key={gridCols}
         data={products}
+        numColumns={gridCols}
         keyExtractor={(p) => p._id || p.id}
-        ListHeaderComponent={header}
-        contentContainerStyle={{ padding: 16, gap: 20 }}
-        renderItem={({ item }) => <ProductCard product={item} />}
+        ListHeaderComponent={<Container style={{ paddingTop: 24 }}>{header}</Container>}
+        columnWrapperStyle={gridCols > 1 ? { gap: 24, width: '100%', maxWidth: 1280, alignSelf: 'center', paddingHorizontal: 24 } : undefined}
+        contentContainerStyle={{ gap: 24 }}
+        renderItem={({ item }) => (
+          <View style={gridCols === 1 ? { paddingHorizontal: 16 } : { width: cardW }}>
+            <ProductCard product={item} width={gridCols === 1 ? undefined : cardW} />
+          </View>
+        )}
         onEndReachedThreshold={0.4}
         onEndReached={() => { if (!loading && !loadingMore && page < totalPages) load(page + 1); }}
         ListEmptyComponent={loading ? <Loader /> : <Empty emoji="🔍" title="Aucun produit trouvé" subtitle="Essayez d'autres filtres" />}
-        ListFooterComponent={<View style={{ marginHorizontal: -16, marginBottom: -16 }}>{loadingMore ? <Text style={{ color: colors.muted, textAlign: 'center', padding: 12 }}>Chargement…</Text> : null}<Footer /></View>}
+        ListFooterComponent={<View style={{ marginTop: 16 }}>{loadingMore ? <Text style={{ color: colors.muted, textAlign: 'center', padding: 12 }}>Chargement…</Text> : null}<Footer /></View>}
       />
     </View>
   );

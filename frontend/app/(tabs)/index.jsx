@@ -7,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import ProductCard from '../../components/ProductCard';
 import Footer from '../../components/Footer';
+import { Container, cellWidth, useLayout } from '../../components/Layout';
 import { FloatingBolt, RecentlyViewed, RecommendedProducts } from '../../components/Sections';
 import { ErrorBox, Loader } from '../../components/ui';
 import { errorMessage } from '../../lib/api';
@@ -14,17 +15,17 @@ import { fetchFeaturedProducts } from '../../lib/services';
 import { colors } from '../../lib/theme';
 
 const HERO_SLIDES = [
-  { category: 'gym', img: require('../../assets/home/home.jpg'), overlay: ['rgba(17,24,39,0.92)', 'rgba(0,0,0,0.6)'], accent: ['#dc2626', '#f97316'] },
-  { category: 'swim', img: require('../../assets/home/swim.jpg'), overlay: ['rgba(30,58,138,0.92)', 'rgba(30,64,175,0.6)'], accent: ['#06b6d4', '#2563eb'] },
-  { category: 'football', img: require('../../assets/home/foot.jpg'), overlay: ['rgba(20,83,45,0.92)', 'rgba(22,101,52,0.6)'], accent: ['#22c55e', '#059669'] },
-  { category: 'basketball', img: require('../../assets/home/basket.jpg'), overlay: ['rgba(124,45,18,0.92)', 'rgba(154,52,18,0.6)'], accent: ['#f97316', '#dc2626'] },
+  { category: 'gym', img: require('../../assets/home/home.jpg'), overlay: ['rgba(17,24,39,0.92)', 'rgba(0,0,0,0.7)', 'rgba(0,0,0,0)'], accent: ['#dc2626', '#f97316'] },
+  { category: 'swim', img: require('../../assets/home/swim.jpg'), overlay: ['rgba(30,58,138,0.92)', 'rgba(30,64,175,0.7)', 'rgba(0,0,0,0)'], accent: ['#06b6d4', '#2563eb'] },
+  { category: 'football', img: require('../../assets/home/foot.jpg'), overlay: ['rgba(20,83,45,0.92)', 'rgba(22,101,52,0.7)', 'rgba(0,0,0,0)'], accent: ['#22c55e', '#059669'] },
+  { category: 'basketball', img: require('../../assets/home/basket.jpg'), overlay: ['rgba(124,45,18,0.92)', 'rgba(154,52,18,0.7)', 'rgba(0,0,0,0)'], accent: ['#f97316', '#dc2626'] },
 ];
 
 const SPORTS = [
-  { title: 'Football', bigText: 'Legends', img: require('../../assets/category/haaland.png'), gradient: ['#166534', '#052e16'], btn: '#16a34a' },
-  { title: 'Basketball', bigText: 'Kings', img: require('../../assets/category/basket.png'), gradient: ['#c2410c', '#7c2d12'], btn: '#ea580c' },
-  { title: 'Natation', bigText: 'Flow', img: require('../../assets/category/swim.png'), gradient: ['#0284c7', '#075985'], btn: '#0284c7' },
-  { title: 'Musculation', bigText: 'Power', img: require('../../assets/category/gym.png'), gradient: ['#000000', '#030712'], btn: '#d1d5db' },
+  { title: 'Football', bigText: 'Legends', img: require('../../assets/category/haaland.png'), gradient: ['#16a34a', '#166534'], btn: '#16a34a' },
+  { title: 'Basketball', bigText: 'Kings', img: require('../../assets/category/basket.png'), gradient: ['#f97316', '#c2410c'], btn: '#ea580c' },
+  { title: 'Natation', bigText: 'Flow', img: require('../../assets/category/swim.png'), gradient: ['#38bdf8', '#0284c7'], btn: '#0284c7' },
+  { title: 'Musculation', bigText: 'Power', img: require('../../assets/category/gym.png'), gradient: ['#1f2937', '#000000'], btn: '#d1d5db' },
 ];
 
 const SERVICES = [
@@ -37,6 +38,7 @@ const SERVICES = [
 const Hero = () => {
   const router = useRouter();
   const { t } = useTranslation();
+  const { isWide, isMedium } = useLayout();
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
@@ -46,35 +48,47 @@ const Hero = () => {
 
   const slide = HERO_SLIDES[index];
   const k = `home.hero.${slide.category}`;
+  const title = isWide ? 84 : isMedium ? 64 : 42;
 
   return (
-    <View style={styles.heroWrap}>
-      <ImageBackground source={slide.img} style={styles.hero} imageStyle={{ borderRadius: 24 }} resizeMode="cover">
-        <LinearGradient colors={slide.overlay} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.4 }} style={[StyleSheet.absoluteFill, { borderRadius: 24 }]} />
-        <View style={{ padding: 22 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-            <LinearGradient colors={slide.accent} style={styles.heroBadge}><Text style={{ color: '#fff', fontWeight: '800' }}>S</Text></LinearGradient>
+    <Container style={{ paddingVertical: 24 }}>
+      <ImageBackground source={slide.img} style={[styles.hero, { minHeight: isWide ? 620 : isMedium ? 540 : 480 }]} imageStyle={{ borderRadius: 24 }} resizeMode="cover">
+        <LinearGradient colors={slide.overlay} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[StyleSheet.absoluteFill, { borderRadius: 24 }]} />
+        <View style={{ padding: isWide ? 64 : isMedium ? 48 : 22, paddingBottom: 60 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 20 }}>
+            <LinearGradient colors={slide.accent} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.heroBadge}><Text style={{ color: '#fff', fontWeight: '800' }}>S</Text></LinearGradient>
             <Text style={styles.premium}>{t('home.premiumBadge')}</Text>
           </View>
-          <Text style={styles.heroSub}>{t(`${k}.subtitle`)}</Text>
-          <Text style={styles.heroTitle}>{t(`${k}.title`)}</Text>
-          <Text style={[styles.heroTitle, { color: '#d1d5db' }]}>{t(`${k}.title2`)}</Text>
-          <Text style={styles.heroDesc}>{t(`${k}.description`)}</Text>
+          <Text style={[styles.heroSub, isWide && { fontSize: 30 }]}>{t(`${k}.subtitle`)}</Text>
+          <Text style={[styles.heroTitle, { fontSize: title, lineHeight: title * 1.1 }]}>{t(`${k}.title`)}</Text>
+          <Text style={[styles.heroTitle, { fontSize: title, lineHeight: title * 1.1, color: '#d1d5db' }]}>{t(`${k}.title2`)}</Text>
+          <Text style={[styles.heroDesc, isWide && { fontSize: 24 }]}>{t(`${k}.description`)}</Text>
 
           <Pressable style={styles.heroBtn} onPress={() => router.navigate('/shop')}>
             <Text style={styles.heroBtnText}>{t('home.shopNow')}</Text>
             <Ionicons name="chevron-forward" size={18} color="#000" />
           </Pressable>
 
-          <View style={{ flexDirection: 'row', gap: 22, marginTop: 22 }}>
+          <View style={{ flexDirection: 'row', gap: 28, marginTop: 32 }}>
             {[['5000+', t('home.statsAthletes')], ['Premium', t('home.statsQuality')], ['5-Year', t('home.statsWarranty')]].map(([v, l]) => (
               <View key={l}>
-                <Text style={{ color: '#fff', fontSize: 18, fontWeight: '700' }}>{v}</Text>
-                <Text style={{ color: 'rgba(255,255,255,0.8)', fontSize: 11 }}>{l}</Text>
+                <Text style={{ color: '#fff', fontSize: isWide ? 24 : 18, fontWeight: '700' }}>{v}</Text>
+                <Text style={{ color: 'rgba(255,255,255,0.8)', fontSize: 13 }}>{l}</Text>
               </View>
             ))}
           </View>
         </View>
+
+        {isMedium && (
+          <>
+            <Pressable style={[styles.arrow, { left: 16 }]} onPress={() => setIndex((i) => (i - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}>
+              <Text style={{ color: '#fff', fontSize: 20 }}>←</Text>
+            </Pressable>
+            <Pressable style={[styles.arrow, { right: 16 }]} onPress={() => setIndex((i) => (i + 1) % HERO_SLIDES.length)}>
+              <Text style={{ color: '#fff', fontSize: 20 }}>→</Text>
+            </Pressable>
+          </>
+        )}
 
         <View style={styles.dots}>
           {HERO_SLIDES.map((s, i) =>
@@ -86,83 +100,106 @@ const Hero = () => {
           )}
         </View>
       </ImageBackground>
-    </View>
+    </Container>
   );
 };
 
 const Banner = () => {
   const router = useRouter();
+  const { isWide } = useLayout();
   return (
-    <View style={styles.bannerWrap}>
-      <LinearGradient colors={['rgba(59,130,246,0.15)', 'rgba(168,85,247,0.15)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.banner}>
-        <Text style={styles.bannerTag}>OFFRE LIMITÉE</Text>
-        <Text style={styles.bannerTitle}>VENTE</Text>
-        <Text style={styles.bannerTitle2}>ÉTÉ 2024</Text>
-        <Text style={styles.bannerTitle3}>JUSQU'À 70% DE RÉDUCTION</Text>
-        <Text style={styles.bannerText}>Préparez-vous pour la saison avec notre collection premium de sportswear</Text>
-        <Text style={styles.bannerDate}>Valable jusqu'au : 31 Août 2024</Text>
-        <View>
-          <ImageBackground source={require('../../assets/home/home2.jpg')} style={styles.bannerImg} imageStyle={{ borderRadius: 16, borderWidth: 4, borderColor: 'rgba(255,255,255,0.2)' }}>
-            <LinearGradient colors={['transparent', 'rgba(0,0,0,0.25)']} style={[StyleSheet.absoluteFill, { borderRadius: 16 }]} />
-            <LinearGradient colors={['#3b82f6', '#a855f7']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.bannerPill}>
-              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 12 }}>SUMMER</Text>
+    <Container style={{ paddingVertical: isWide ? 64 : 24 }}>
+      <LinearGradient colors={['rgba(59,130,246,0.15)', 'rgba(168,85,247,0.15)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.banner, isWide && { flexDirection: 'row', alignItems: 'center', minHeight: 480 }]}>
+        <View style={[{ padding: isWide ? 64 : 24 }, isWide && { flex: 1 }]}>
+          <Text style={styles.bannerTag}>OFFRE LIMITÉE</Text>
+          <Text style={[styles.bannerTitle, isWide && { fontSize: 96, lineHeight: 96 }]}>VENTE</Text>
+          <Text style={[styles.bannerTitle2, isWide && { fontSize: 36 }]}>ÉTÉ 2024</Text>
+          <Text style={[styles.bannerTitle3, isWide && { fontSize: 24 }]}>JUSQU'À 70% DE RÉDUCTION</Text>
+          <Text style={[styles.bannerText, isWide && { fontSize: 18, maxWidth: 448 }]}>Préparez-vous pour la saison avec notre collection premium de sportswear</Text>
+          <Text style={styles.bannerDate}>Valable jusqu'au : 31 Août 2024</Text>
+          {!isWide && <BannerImage />}
+          <Pressable onPress={() => router.navigate('/shop')} style={{ marginTop: isWide ? 8 : 22, alignSelf: 'flex-start' }}>
+            <LinearGradient colors={['#2563eb', '#9333ea']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.bannerBtn}>
+              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 18 }}>Acheter maintenant</Text>
             </LinearGradient>
-            <LinearGradient colors={['#f97316', '#ef4444']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.bannerDiscount}>
-              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 12 }}>OFFRE LIMITÉE</Text>
-            </LinearGradient>
-          </ImageBackground>
+          </Pressable>
         </View>
-        <Pressable onPress={() => router.navigate('/shop')} style={{ marginTop: 22 }}>
-          <LinearGradient colors={['#2563eb', '#9333ea']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.bannerBtn}>
-            <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>Acheter maintenant</Text>
-          </LinearGradient>
-        </Pressable>
+        {isWide && <View style={{ flex: 1, padding: 32 }}><BannerImage /></View>}
       </LinearGradient>
-    </View>
+    </Container>
   );
 };
+
+const BannerImage = () => (
+  <ImageBackground source={require('../../assets/home/home2.jpg')} style={styles.bannerImg} imageStyle={{ borderRadius: 16, borderWidth: 4, borderColor: 'rgba(255,255,255,0.2)' }}>
+    <LinearGradient colors={['transparent', 'rgba(0,0,0,0.25)']} style={[StyleSheet.absoluteFill, { borderRadius: 16 }]} />
+    <LinearGradient colors={['#3b82f6', '#a855f7']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.bannerPill}>
+      <Text style={{ color: '#fff', fontWeight: '700', fontSize: 13 }}>SUMMER</Text>
+    </LinearGradient>
+    <LinearGradient colors={['#f97316', '#ef4444']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.bannerDiscount}>
+      <Text style={{ color: '#fff', fontWeight: '700', fontSize: 13 }}>OFFRE LIMITÉE</Text>
+    </LinearGradient>
+  </ImageBackground>
+);
 
 const ShopBySport = () => {
   const router = useRouter();
+  const { isWide, isMedium, contentWidth } = useLayout();
+  const cols = isWide ? 4 : isMedium ? 2 : 1;
+  const w = cellWidth(contentWidth, cols, 32);
   const go = (category) => router.navigate({ pathname: '/shop', params: { category } });
   return (
-    <View style={styles.section}>
-      <Text style={styles.h2}>SHOP BY SPORT</Text>
-      {SPORTS.map((s) => (
-        <Pressable key={s.title} onPress={() => go(s.title)} style={styles.sport}>
-          <LinearGradient colors={s.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-          <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.4)' }]} />
-          <Image source={s.img} style={styles.sportImg} contentFit="contain" />
-          <View style={{ padding: 24, position: 'absolute', bottom: 0, left: 0 }}>
-            <Text style={{ color: '#fff', fontWeight: '300', letterSpacing: 1, opacity: 0.9 }}>Enjoy</Text>
-            <Text style={{ color: '#fff', fontSize: 18, fontWeight: '500' }}>With</Text>
-            <Text style={styles.bigText}>{s.bigText}</Text>
-            <Pressable onPress={() => go(s.title)} style={styles.browse}>
-              <Text style={{ color: s.btn, fontWeight: '700', letterSpacing: 1 }}>Browse</Text>
+    <View style={{ backgroundColor: '#111827', paddingVertical: 64 }}>
+      <Container>
+        <Text style={[styles.h2, isWide && { fontSize: 48 }]}>SHOP BY SPORT</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 32 }}>
+          {SPORTS.map((s) => (
+            <Pressable key={s.title} onPress={() => go(s.title)} style={[styles.sport, { width: w, height: isWide ? 384 : 320 }]}>
+              <LinearGradient colors={s.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+              <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.3)' }]} />
+              <Image source={s.img} style={styles.sportImg} contentFit="contain" contentPosition="bottom right" />
+              <View style={{ padding: 28, position: 'absolute', bottom: 0, left: 0 }}>
+                <Text style={{ color: '#fff', fontWeight: '300', letterSpacing: 1, opacity: 0.9 }}>Enjoy</Text>
+                <Text style={{ color: '#fff', fontSize: 20, fontWeight: '500' }}>With</Text>
+                <Text style={styles.bigText}>{s.bigText}</Text>
+                <Pressable onPress={() => go(s.title)} style={styles.browse}>
+                  <Text style={{ color: s.btn, fontWeight: '700', letterSpacing: 1 }}>Browse</Text>
+                </Pressable>
+              </View>
             </Pressable>
-          </View>
-        </Pressable>
-      ))}
+          ))}
+        </View>
+      </Container>
     </View>
   );
 };
 
-const Services = () => (
-  <View style={[styles.section, { backgroundColor: '#111827', paddingVertical: 40 }]}>
-    <Text style={[styles.h2, { fontSize: 26 }]}>WHY CHOOSE US</Text>
-    {SERVICES.map((s) => (
-      <View key={s.title} style={styles.service}>
-        <Ionicons name={s.icon} size={44} color={colors.primary} style={{ marginBottom: 12 }} />
-        <Text style={{ color: '#fff', fontSize: 20, fontWeight: '700', marginBottom: 6, textAlign: 'center' }}>{s.title}</Text>
-        <Text style={{ color: '#d1d5db', textAlign: 'center' }}>{s.description}</Text>
-      </View>
-    ))}
-  </View>
-);
+const Services = () => {
+  const { isWide, isMedium, contentWidth } = useLayout();
+  const cols = isWide ? 4 : isMedium ? 2 : 1;
+  const w = cellWidth(contentWidth, cols, 32);
+  return (
+    <View style={{ backgroundColor: '#111827', paddingVertical: 64 }}>
+      <Container>
+        <Text style={[styles.h2, { fontSize: isWide ? 36 : 28 }]}>WHY CHOOSE US</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 32 }}>
+          {SERVICES.map((s) => (
+            <View key={s.title} style={[styles.service, { width: w }]}>
+              <Ionicons name={s.icon} size={48} color={colors.primary} style={{ marginBottom: 14 }} />
+              <Text style={{ color: '#fff', fontSize: 22, fontWeight: '700', marginBottom: 8, textAlign: 'center' }}>{s.title}</Text>
+              <Text style={{ color: '#d1d5db', textAlign: 'center' }}>{s.description}</Text>
+            </View>
+          ))}
+        </View>
+      </Container>
+    </View>
+  );
+};
 
 export default function Home() {
   const router = useRouter();
   const scrollRef = useRef(null);
+  const { gridCols, contentWidth, isWide } = useLayout();
   const [featured, setFeatured] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -182,82 +219,86 @@ export default function Home() {
 
   useEffect(() => { load(); }, [load]);
 
+  const cardW = cellWidth(contentWidth, gridCols, 24);
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-    <ScrollView
-      ref={scrollRef}
-      style={{ backgroundColor: colors.bg }}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor="#fff" />}
-    >
-      <Hero />
-      <Banner />
-      <ShopBySport />
+      <ScrollView
+        ref={scrollRef}
+        style={{ backgroundColor: colors.bg }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor="#fff" />}
+      >
+        <Hero />
+        <Banner />
+        <ShopBySport />
 
-      <View style={[styles.section, { backgroundColor: '#1f2937', paddingHorizontal: 16 }]}>
-        <Text style={[styles.h2, { fontSize: 26, textTransform: 'none', marginBottom: 6 }]}>Produits en Vedette</Text>
-        <Text style={{ color: colors.muted, textAlign: 'center', marginBottom: 6 }}>Découvrez notre sélection de produits les plus populaires</Text>
-        <Text style={{ color: colors.muted, textAlign: 'center', fontSize: 12, marginBottom: 24 }}>
-          {featured.length} produit{featured.length !== 1 ? 's' : ''} disponible{featured.length !== 1 ? 's' : ''}
-        </Text>
-        <ErrorBox message={error} />
-        {loading ? <View style={{ height: 120 }}><Loader /></View> : (
-          <View style={{ gap: 24 }}>
-            {featured.map((p) => <ProductCard key={p._id || p.id} product={p} />)}
-          </View>
-        )}
-        {featured.length >= 8 && (
-          <Pressable onPress={() => router.navigate('/shop')} style={{ alignSelf: 'center', marginTop: 32 }}>
-            <LinearGradient colors={['#9333ea', '#2563eb']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 32, paddingVertical: 13, borderRadius: 30 }}>
-              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>Voir tous les produits ({featured.length}+)</Text>
-            </LinearGradient>
-          </Pressable>
-        )}
-      </View>
+        <View style={{ backgroundColor: '#1f2937', paddingVertical: 64 }}>
+          <Container>
+            <Text style={[styles.h2, { fontSize: 30, textTransform: 'none', marginBottom: 12 }]}>Produits en Vedette</Text>
+            <Text style={{ color: colors.muted, textAlign: 'center', marginBottom: 12 }}>Découvrez notre sélection de produits les plus populaires</Text>
+            <Text style={{ color: colors.muted, textAlign: 'center', fontSize: 14, marginBottom: 40 }}>
+              {featured.length} produit{featured.length !== 1 ? 's' : ''} disponible{featured.length !== 1 ? 's' : ''}
+            </Text>
+            <ErrorBox message={error} />
+            {loading ? <View style={{ height: 120 }}><Loader /></View> : (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 24 }}>
+                {featured.map((p) => <ProductCard key={p._id || p.id} product={p} width={cardW} />)}
+              </View>
+            )}
+            {featured.length >= 8 && (
+              <Pressable onPress={() => router.navigate('/shop')} style={{ alignSelf: 'center', marginTop: 48 }}>
+                <LinearGradient colors={['#9333ea', '#2563eb']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 32, paddingVertical: 13, borderRadius: 30 }}>
+                  <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>Voir tous les produits ({featured.length}+)</Text>
+                </LinearGradient>
+              </Pressable>
+            )}
+          </Container>
+        </View>
 
-      <View style={{ backgroundColor: '#000', paddingBottom: 24 }}>
-        <RecommendedProducts />
-        <RecentlyViewed />
-      </View>
+        <View style={{ backgroundColor: '#000', paddingVertical: 32 }}>
+          <Container>
+            <RecommendedProducts noBorder />
+            <RecentlyViewed />
+          </Container>
+        </View>
 
-      <Services />
-      <Footer />
-    </ScrollView>
-    <FloatingBolt onPress={() => scrollRef.current?.scrollTo({ y: 0, animated: true })} />
+        <Services />
+        <Footer />
+      </ScrollView>
+      <FloatingBolt onPress={() => scrollRef.current?.scrollTo({ y: 0, animated: true })} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  heroWrap: { paddingHorizontal: 16, paddingVertical: 16 },
-  hero: { minHeight: 480, borderRadius: 24, justifyContent: 'center', overflow: 'hidden' },
-  heroBadge: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
-  premium: { color: '#fff', fontSize: 12, fontWeight: '800', letterSpacing: 2, textTransform: 'uppercase', opacity: 0.9 },
+  hero: { borderRadius: 24, justifyContent: 'center', overflow: 'hidden' },
+  heroBadge: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  premium: { color: '#fff', fontSize: 13, fontWeight: '800', letterSpacing: 2, textTransform: 'uppercase', opacity: 0.9 },
   heroSub: { color: '#fff', fontSize: 18, fontWeight: '300', letterSpacing: 1.5, opacity: 0.9, marginBottom: 4 },
-  heroTitle: { color: '#fff', fontSize: 42, fontWeight: '900', lineHeight: 46 },
-  heroDesc: { color: '#fff', fontSize: 16, fontWeight: '500', marginTop: 12, maxWidth: 300, opacity: 0.95 },
-  heroBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', backgroundColor: '#fff', paddingHorizontal: 26, paddingVertical: 13, borderRadius: 30, marginTop: 22 },
-  heroBtnText: { color: '#000', fontWeight: '800', fontSize: 14, letterSpacing: 1, textTransform: 'uppercase' },
-  dots: { position: 'absolute', bottom: 16, alignSelf: 'center', flexDirection: 'row', gap: 10 },
+  heroTitle: { color: '#fff', fontWeight: '900' },
+  heroDesc: { color: '#fff', fontSize: 16, fontWeight: '500', marginTop: 14, maxWidth: 512, opacity: 0.95 },
+  heroBtn: { flexDirection: 'row', alignItems: 'center', gap: 10, alignSelf: 'flex-start', backgroundColor: '#fff', paddingHorizontal: 32, paddingVertical: 15, borderRadius: 30, marginTop: 28 },
+  heroBtnText: { color: '#000', fontWeight: '800', fontSize: 15, letterSpacing: 1, textTransform: 'uppercase' },
+  arrow: { position: 'absolute', top: '50%', backgroundColor: 'rgba(0,0,0,0.4)', width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  dots: { position: 'absolute', bottom: 24, alignSelf: 'center', flexDirection: 'row', gap: 12 },
   dot: { width: 12, height: 12, borderRadius: 6 },
 
-  bannerWrap: { paddingHorizontal: 16, paddingVertical: 20 },
-  banner: { borderRadius: 24, borderWidth: 1, borderColor: 'rgba(59,130,246,0.3)', padding: 24 },
-  bannerTag: { color: '#60a5fa', fontWeight: '700', letterSpacing: 3, fontSize: 13 },
-  bannerTitle: { color: '#fff', fontSize: 56, fontWeight: '900', lineHeight: 60, marginTop: 10 },
-  bannerTitle2: { color: '#f3f4f6', fontSize: 28, fontWeight: '700', marginTop: 8 },
-  bannerTitle3: { color: '#e5e7eb', fontSize: 18, fontWeight: '600', marginTop: 8, textTransform: 'uppercase' },
-  bannerText: { color: '#d1d5db', fontSize: 15, marginTop: 12 },
-  bannerDate: { color: '#9ca3af', fontSize: 13, fontWeight: '500', marginTop: 10, marginBottom: 22 },
-  bannerImg: { width: '100%', height: 220 },
-  bannerPill: { position: 'absolute', top: 14, right: 14, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 16 },
-  bannerDiscount: { position: 'absolute', bottom: 14, left: 14, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 8 },
-  bannerBtn: { paddingVertical: 15, borderRadius: 30, alignItems: 'center' },
+  banner: { borderRadius: 24, borderWidth: 1, borderColor: 'rgba(59,130,246,0.3)', overflow: 'hidden' },
+  bannerTag: { color: '#60a5fa', fontWeight: '700', letterSpacing: 3, fontSize: 14 },
+  bannerTitle: { color: '#fff', fontSize: 64, fontWeight: '900', lineHeight: 68, marginTop: 12 },
+  bannerTitle2: { color: '#f3f4f6', fontSize: 28, fontWeight: '700', marginTop: 12 },
+  bannerTitle3: { color: '#e5e7eb', fontSize: 18, fontWeight: '600', marginTop: 12, textTransform: 'uppercase' },
+  bannerText: { color: '#d1d5db', fontSize: 16, marginTop: 16 },
+  bannerDate: { color: '#9ca3af', fontSize: 14, fontWeight: '500', marginTop: 12, marginBottom: 22 },
+  bannerImg: { width: '100%', height: 260, maxHeight: 400 },
+  bannerPill: { position: 'absolute', top: 16, right: 16, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 18 },
+  bannerDiscount: { position: 'absolute', bottom: 16, left: 16, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8 },
+  bannerBtn: { paddingHorizontal: 40, paddingVertical: 16, borderRadius: 30 },
 
-  section: { paddingVertical: 32, paddingHorizontal: 16 },
-  h2: { color: '#fff', fontSize: 30, fontWeight: '700', textAlign: 'center', marginBottom: 24, textTransform: 'uppercase' },
-  sport: { height: 320, borderRadius: 24, overflow: 'hidden', marginBottom: 20, backgroundColor: '#000' },
-  sportImg: { position: 'absolute', right: -30, bottom: -20, width: '80%', height: '100%' },
-  bigText: { color: '#fff', fontSize: 54, fontWeight: '900', opacity: 0.35, lineHeight: 58 },
-  browse: { backgroundColor: '#fff', alignSelf: 'flex-start', paddingHorizontal: 26, paddingVertical: 11, borderRadius: 30, marginTop: 16 },
-  service: { alignItems: 'center', backgroundColor: colors.card2, borderRadius: 16, padding: 24, marginBottom: 16 },
+  h2: { color: '#fff', fontSize: 30, fontWeight: '700', textAlign: 'center', marginBottom: 40, textTransform: 'uppercase' },
+  sport: { borderRadius: 24, overflow: 'hidden', backgroundColor: '#000' },
+  sportImg: { position: 'absolute', right: -20, bottom: -10, width: '85%', height: '100%' },
+  bigText: { color: '#fff', fontSize: 60, fontWeight: '900', opacity: 0.35, lineHeight: 64 },
+  browse: { backgroundColor: '#fff', alignSelf: 'flex-start', paddingHorizontal: 28, paddingVertical: 12, borderRadius: 30, marginTop: 18 },
+  service: { alignItems: 'center', backgroundColor: '#1f2937', borderRadius: 16, padding: 32 },
 });

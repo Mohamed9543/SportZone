@@ -9,6 +9,7 @@ import { fetchProductById, fetchRecommendations } from '../lib/services';
 import { useRecentlyViewed } from '../lib/recent';
 import { productImage } from './ProductCard';
 import { colors, formatPrice, GRADIENT_BTN } from '../lib/theme';
+import { cellWidth, useLayout } from './Layout';
 
 const Stars1 = ({ rating }) => (
   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
@@ -18,8 +19,11 @@ const Stars1 = ({ rating }) => (
 );
 
 // « Nos coups de cœur » / « Recommandé pour vous » — cartes compactes (RecommendedProducts du site).
-export const RecommendedProducts = ({ title = 'Recommandé pour vous', exclude = [], limit = 4 }) => {
+export const RecommendedProducts = ({ title = 'Recommandé pour vous', exclude = [], limit = 4, noBorder }) => {
   const router = useRouter();
+  const { isWide, contentWidth } = useLayout();
+  const cols = isWide ? 4 : 2;
+  const cardW = cellWidth(contentWidth, cols, 20);
   const { addToCart, user } = useShop();
   const [products, setProducts] = useState([]);
   const [personalized, setPersonalized] = useState(false);
@@ -52,7 +56,7 @@ export const RecommendedProducts = ({ title = 'Recommandé pour vous', exclude =
   };
 
   return (
-    <View style={styles.block}>
+    <View style={[styles.block, noBorder && { borderTopWidth: 0, marginTop: 0 }]}>
       <View style={styles.head}>
         <Ionicons name="sparkles-outline" size={24} color="#c084fc" />
         <Text style={styles.h2}>{personalized ? title : 'Nos coups de cœur'}</Text>
@@ -62,7 +66,7 @@ export const RecommendedProducts = ({ title = 'Recommandé pour vous', exclude =
       ) : (
         <View style={styles.grid}>
           {products.map((p) => (
-            <View key={p._id} style={styles.card}>
+            <View key={p._id} style={[styles.card, { width: cardW }]}>
               <Pressable onPress={() => router.push(`/product/${p._id}`)}>
                 <Image source={{ uri: productImage(p) }} style={styles.cardImg} contentFit="cover" />
               </Pressable>
@@ -140,11 +144,11 @@ export const FloatingBolt = ({ onPress }) => (
 );
 
 const styles = StyleSheet.create({
-  block: { paddingHorizontal: 16, paddingTop: 28, paddingBottom: 8, borderTopWidth: 1, borderTopColor: '#1f2937', marginTop: 24 },
+  block: { paddingTop: 28, paddingBottom: 8, borderTopWidth: 1, borderTopColor: '#1f2937', marginTop: 24 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 20 },
   h2: { color: '#fff', fontSize: 24, fontWeight: '700' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
-  card: { width: '47.5%', backgroundColor: 'rgba(17,24,39,0.8)', borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: '#1f2937' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 20 },
+  card: { backgroundColor: 'rgba(17,24,39,0.8)', borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: '#1f2937' },
   cardImg: { width: '100%', height: 150, backgroundColor: colors.card2 },
   name: { color: '#fff', fontSize: 14, fontWeight: '500', marginBottom: 6 },
   priceRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },

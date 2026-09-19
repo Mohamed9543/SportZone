@@ -19,6 +19,7 @@ export default function TabsLayout() {
         tabBarStyle: isWide
           ? { display: 'none' }
           : { backgroundColor: '#000', borderTopColor: 'rgba(59,130,246,0.3)' },
+        tabBarLabelStyle: { fontSize: 11, lineHeight: 14 },
         tabBarActiveTintColor: '#60a5fa',
         tabBarInactiveTintColor: '#9ca3af',
         sceneStyle: { backgroundColor: colors.bg },

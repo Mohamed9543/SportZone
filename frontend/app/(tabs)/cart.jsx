@@ -152,8 +152,8 @@ export default function Cart() {
               {cart.map((item) => {
                 const key = cartKeyOf(item);
                 return (
-                  <View key={key} style={[styles.item, !isWide && { flexDirection: 'column', alignItems: 'stretch' }]}>
-                    <View style={styles.thumb}>
+                  <View key={key} style={[styles.item, !isWide && styles.itemMobile]}>
+                    <View style={[styles.thumb, !isWide && styles.thumbMobile]}>
                       {item.image ? (
                         <Image source={{ uri: resolveImageUrl(item.image) }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
                       ) : (
@@ -318,6 +318,9 @@ const styles = StyleSheet.create({
   issues: { marginBottom: 32, padding: 16, backgroundColor: 'rgba(239,68,68,0.1)', borderWidth: 1, borderColor: 'rgba(239,68,68,0.3)', borderRadius: 12 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 40, padding: 48, minHeight: 360, backgroundColor: 'rgba(17,24,39,0.85)', borderWidth: 1, borderColor: 'rgba(55,65,81,0.5)', borderRadius: 16 },
   thumb: { width: 210, height: 210, borderRadius: 18, overflow: 'hidden', backgroundColor: '#0b0f19', borderWidth: 1, borderColor: '#374151', alignItems: 'center', justifyContent: 'center' },
+  // Mobile : carte compacte (marges réduites, photo centrée) au lieu des grandes marges du bureau
+  itemMobile: { flexDirection: 'column', alignItems: 'stretch', padding: 16, gap: 16, minHeight: 0 },
+  thumbMobile: { width: 160, height: 160, alignSelf: 'center' },
   name: { color: '#fff', fontSize: 26, fontWeight: '700' },
   pill: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 14, borderWidth: 1 },
   pillBlue: { backgroundColor: 'rgba(59,130,246,0.2)', borderColor: 'rgba(59,130,246,0.3)' },

@@ -10,6 +10,9 @@ import NotificationBell from './NotificationBell';
 import LanguageSwitcher from './LanguageSwitcher';
 import { GradientText, useLayout } from './Layout';
 
+// Pages d'authentification : la Navbar n'affiche que le logo et le bouton de connexion (pas de menu, de langue ni de panier).
+const AUTH_PATHS = ['/login', '/signup', '/forgot-password', '/verify-otp', '/reset-password'];
+
 const Circle = ({ children, onPress }) => (
   <Pressable onPress={onPress} hitSlop={6} style={styles.circle}>{children}</Pressable>
 );
@@ -29,6 +32,7 @@ const Navbar = () => {
   const { t, i18n } = useTranslation();
   const { cartCount, user } = useShop();
   const { isWide, isMedium } = useLayout();
+  const onAuthPage = AUTH_PATHS.includes(pathname);
   const onSale = params.onSale === 'true';
   const links = [
     { label: t('nav.home'), icon: 'home-outline', go: () => router.navigate('/'), active: pathname === '/' },
@@ -48,7 +52,7 @@ const Navbar = () => {
           {isMedium && <GradientText style={[styles.name, isWide && { fontSize: 32 }]}>SportZone</GradientText>}
         </Pressable>
 
-        {isWide && (
+        {isWide && !onAuthPage && (
           <View style={styles.links}>
             {links.map((l) => (
               <Pressable key={l.label} onPress={l.go} style={styles.link}>
@@ -60,12 +64,14 @@ const Navbar = () => {
         )}
 
         <View style={styles.right}>
-          <LanguageSwitcher />
+          {!onAuthPage && <LanguageSwitcher />}
 
-          <Circle onPress={() => router.navigate('/cart')}>
-            <Ionicons name="cart-outline" size={22} color="#d1d5db" />
-            {cartCount > 0 && <Badge value={cartCount} />}
-          </Circle>
+          {!onAuthPage && (
+            <Circle onPress={() => router.navigate('/cart')}>
+              <Ionicons name="cart-outline" size={22} color="#d1d5db" />
+              {cartCount > 0 && <Badge value={cartCount} />}
+            </Circle>
+          )}
 
           {user && <NotificationBell />}
 

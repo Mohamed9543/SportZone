@@ -44,7 +44,7 @@ const Navbar = () => {
 
   return (
     <View style={[styles.nav, { paddingTop: insets.top + (isWide ? 16 : 8) }]}>
-      <View style={[styles.row, { width: '100%', paddingHorizontal: isWide ? 24 : 12 }]}>
+      <View style={[styles.row, { width: '100%', paddingHorizontal: isWide ? 24 : 12 }, onAuthPage && { justifyContent: 'center' }]}>
         <Pressable style={styles.brand} onPress={() => router.navigate('/')}>
           <LinearGradient colors={['#3b82f6', '#9333ea']} style={[styles.logo, isWide && styles.logoWide]}>
             <View style={[styles.logoInner, isWide && styles.logoInnerWide]}><Text style={[styles.logoText, isWide && { fontSize: 18 }]}>SZ</Text></View>
@@ -63,6 +63,7 @@ const Navbar = () => {
           </View>
         )}
 
+        {!onAuthPage && (
         <View style={styles.right}>
           {!onAuthPage && <LanguageSwitcher />}
 
@@ -90,6 +91,7 @@ const Navbar = () => {
             </Pressable>
           )}
         </View>
+        )}
       </View>
     </View>
   );

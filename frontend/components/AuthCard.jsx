@@ -67,5 +67,33 @@ const styles = StyleSheet.create({
   input: { borderWidth: 1, borderColor: 'rgba(59,130,246,0.2)', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, color: '#fff', fontSize: 16 },
   eye: { position: 'absolute', right: 16 },
   btn: { paddingVertical: 14, borderRadius: 12, alignItems: 'center' },
+  notice: { flexDirection: 'row', gap: 12, padding: 16, marginBottom: 24, backgroundColor: 'rgba(34,197,94,0.1)', borderWidth: 1, borderColor: 'rgba(34,197,94,0.3)', borderRadius: 12 },
+  outline: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingVertical: 13, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(59,130,246,0.35)' },
   error: { flexDirection: 'row', gap: 12, padding: 16, marginBottom: 24, backgroundColor: 'rgba(239,68,68,0.1)', borderWidth: 1, borderColor: 'rgba(239,68,68,0.3)', borderRadius: 12 },
 });
+
+export const AuthNotice = ({ message }) =>
+  message ? (
+    <View style={styles.notice}>
+      <Ionicons name="checkmark-circle-outline" size={20} color="#4ade80" style={{ marginTop: 2 }} />
+      <Text style={{ color: '#86efac', fontSize: 14, flex: 1 }}>{message}</Text>
+    </View>
+  ) : null;
+
+export const AuthDivider = ({ label = 'ou' }) => (
+  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 20 }}>
+    <View style={{ flex: 1, height: 1, backgroundColor: 'rgba(59,130,246,0.2)' }} />
+    <Text style={{ color: '#64748b', fontSize: 13 }}>{label}</Text>
+    <View style={{ flex: 1, height: 1, backgroundColor: 'rgba(59,130,246,0.2)' }} />
+  </View>
+);
+
+// Bouton secondaire (contour bleu, comme les champs de la carte d'authentification)
+export const AuthOutlineButton = ({ title, onPress, icon, disabled, loading }) => (
+  <Pressable onPress={onPress} disabled={disabled || loading} style={{ opacity: disabled || loading ? 0.6 : 1 }}>
+    <View style={styles.outline}>
+      {icon}
+      <Text style={{ color: '#fff', fontWeight: '600', fontSize: 15 }}>{loading ? 'Veuillez patienter...' : title}</Text>
+    </View>
+  </Pressable>
+);

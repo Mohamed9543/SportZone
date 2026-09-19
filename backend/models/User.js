@@ -21,9 +21,22 @@ const userSchema = new mongoose.Schema({
   },
   password: {
     type: String,
-    required: [true, 'Le mot de passe est requis'],
+    // Un compte créé via Google n'a pas de mot de passe (il peut en définir un via « Mot de passe oublié »).
+    required: [function () { return !this.googleId; }, 'Le mot de passe est requis'],
     minlength: 6,
     select: false,
+  },
+  // Identifiant Google (claim "sub" du jeton vérifié côté serveur) — présent uniquement pour la connexion Google.
+  googleId: {
+    type: String,
+    unique: true,
+    sparse: true,
+    select: false,
+  },
+  authProvider: {
+    type: String,
+    enum: ['local', 'google'],
+    default: 'local',
   },
   phone: {
     type: String,
@@ -111,6 +124,8 @@ userSchema.pre('save', async function (next) {
 });
 
 userSchema.methods.comparePassword = async function (candidatePassword) {
+  // Compte Google sans mot de passe : aucune comparaison possible (évite une erreur bcrypt).
+  if (!this.password || !candidatePassword) return false;
   return await bcrypt.compare(candidatePassword, this.password);
 };
 

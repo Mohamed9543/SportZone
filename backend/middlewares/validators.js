@@ -58,11 +58,40 @@ const couponValidateRules = [
   handleValidation,
 ];
 
+// ---------- Mot de passe oublié (OTP) & connexion Google ----------
+const forgotPasswordRules = [
+  body('email').trim().isEmail().withMessage('Email invalide').normalizeEmail(),
+  handleValidation,
+];
+
+const verifyOtpRules = [
+  body('email').trim().isEmail().withMessage('Email invalide').normalizeEmail(),
+  body('otp').isString().matches(/^\d{6}$/).withMessage('Le code doit contenir 6 chiffres'),
+  handleValidation,
+];
+
+// Même politique de mot de passe que l'inscription et le changement de mot de passe (min. 6 caractères).
+const resetPasswordRules = [
+  body('resetToken').isString().notEmpty().withMessage('Jeton de réinitialisation requis'),
+  body('newPassword').isString().isLength({ min: 6, max: 128 }).withMessage('Le mot de passe doit contenir au moins 6 caractères'),
+  body('confirmPassword').optional().isString(),
+  handleValidation,
+];
+
+const googleLoginRules = [
+  body('idToken').isString().notEmpty().isLength({ max: 5000 }).withMessage('Jeton Google requis'),
+  handleValidation,
+];
+
 module.exports = {
   handleValidation,
   registerRules,
   loginRules,
   changePasswordRules,
+  forgotPasswordRules,
+  verifyOtpRules,
+  resetPasswordRules,
+  googleLoginRules,
   createOrderRules,
   createProductRules,
   couponValidateRules,

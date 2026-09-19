@@ -25,6 +25,9 @@ const bundleRoutes = require('./routes/bundleRoutes');
 
 const app = express();
 
+// Derrière le proxy de Render : la vraie IP du client est nécessaire au rate limiting.
+if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
+
 const NODE_ENV = process.env.NODE_ENV || 'development';
 
 // ==================== SÉCURITÉ (headers HTTP) ====================

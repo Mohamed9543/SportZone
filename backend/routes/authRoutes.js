@@ -2,8 +2,18 @@ const express = require('express');
 const router = express.Router();
 const { protect } = require('../middlewares/auth');
 const upload = require('../middlewares/upload');
-const { authLimiter } = require('../middlewares/rateLimit');
-const { registerRules, loginRules, changePasswordRules } = require('../middlewares/validators');
+const { authLimiter, otpRequestLimiter, otpVerifyLimiter } = require('../middlewares/rateLimit');
+const {
+  registerRules,
+  loginRules,
+  changePasswordRules,
+  forgotPasswordRules,
+  verifyOtpRules,
+  resetPasswordRules,
+  googleLoginRules,
+} = require('../middlewares/validators');
+const { forgotPassword, verifyOtp, resetPassword } = require('../controllers/passwordResetController');
+const { googleLogin } = require('../controllers/googleAuthController');
 const {
   register,
   login,
@@ -23,6 +33,12 @@ const {
 router.post('/register', authLimiter, registerRules, register);
 router.post('/login', authLimiter, loginRules, login);
 router.post('/logout', logout);
+
+// Connexion Google (jeton vérifié côté serveur) et réinitialisation du mot de passe par OTP
+router.post('/google', authLimiter, googleLoginRules, googleLogin);
+router.post('/forgot-password', otpRequestLimiter, forgotPasswordRules, forgotPassword);
+router.post('/verify-otp', otpVerifyLimiter, verifyOtpRules, verifyOtp);
+router.post('/reset-password', otpVerifyLimiter, resetPasswordRules, resetPassword);
 
 router.get('/profile', protect, getProfile);
 router.put('/profile', protect, upload.single('avatar'), updateProfile);

@@ -57,6 +57,15 @@ const login = async (req, res) => {
       return res.status(401).json({ success: false, message: 'Identifiants invalides' });
     }
 
+    // Compte créé via Google, sans mot de passe défini.
+    if (!user.password) {
+      return res.status(401).json({
+        success: false,
+        code: 'GOOGLE_ACCOUNT',
+        message: "Ce compte utilise la connexion Google. Utilisez « Continuer avec Google » ou « Mot de passe oublié ? » pour définir un mot de passe.",
+      });
+    }
+
     const isPasswordMatch = await user.comparePassword(password);
     if (!isPasswordMatch) {
       return res.status(401).json({ success: false, message: 'Identifiants invalides' });
@@ -213,6 +222,7 @@ const logout = (req, res) => {
 };
 
 module.exports = {
+  getUserResponse,
   register,
   login,
   getProfile,

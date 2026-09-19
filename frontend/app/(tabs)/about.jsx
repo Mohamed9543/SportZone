@@ -3,19 +3,21 @@ import { ScrollView, StyleSheet, Text, View, Pressable } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import Footer from '../../components/Footer';
 import { Container, GradientText, cellWidth, useLayout } from '../../components/Layout';
 
 const ITEMS = [
-  { icon: 'people-outline', title: 'Communauté active', desc: 'Plus de 5000 clients satisfaits.' },
-  { icon: 'barbell-outline', title: 'Équipement pro', desc: 'Matériel de qualité professionnelle garantie.' },
-  { icon: 'ribbon-outline', title: 'Qualité premium', desc: 'Un contrôle strict avant chaque livraison.' },
-  { icon: 'locate-outline', title: 'Performance', desc: 'Conçu pour les athlètes exigeants.' },
-  { icon: 'flash-outline', title: 'Livraison rapide', desc: 'Expédition en 48h sur Tunis.' },
-  { icon: 'ribbon-outline', title: 'Garantie 5 ans', desc: 'Le meilleur service après-vente.' },
+  { icon: 'people-outline', k: 'i1' },
+  { icon: 'barbell-outline', k: 'i2' },
+  { icon: 'ribbon-outline', k: 'i3' },
+  { icon: 'locate-outline', k: 'i4' },
+  { icon: 'flash-outline', k: 'i5' },
+  { icon: 'ribbon-outline', k: 'i6' },
 ];
 
 export default function About() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { isWide, isMedium, contentWidth } = useLayout();
   const cols = isWide ? 3 : isMedium ? 2 : 1;
@@ -25,19 +27,19 @@ export default function About() {
     <ScrollView style={{ backgroundColor: '#000' }}>
       <Container style={{ paddingVertical: 48 }}>
         <View style={{ alignItems: 'center', marginBottom: 56 }}>
-          <GradientText colors={['#60a5fa', '#a855f7']} style={styles.h1}>Qui sommes-nous ?</GradientText>
-          <Text style={styles.lead}>Une plateforme premium qui fournit du matériel de gym professionnel aux athlètes tunisiens.</Text>
+          <GradientText colors={['#60a5fa', '#a855f7']} style={styles.h1}>{t('about.title')}</GradientText>
+          <Text style={styles.lead}>{t('about.lead')}</Text>
         </View>
 
         <View style={{ maxWidth: 896, width: '100%', alignSelf: 'center' }}>
           <View style={{ alignItems: 'center', marginBottom: 64 }}>
             <View style={styles.vision}>
               <Ionicons name="globe-outline" size={22} color="#60a5fa" />
-              <Text style={{ color: '#fff', fontWeight: '600', flexShrink: 1 }}>Une vision nouvelle pour le fitness en Tunisie</Text>
+              <Text style={{ color: '#fff', fontWeight: '600', flexShrink: 1 }}>{t('about.vision')}</Text>
             </View>
-            <Text style={styles.h2}>Moderniser l'équipement sportif</Text>
+            <Text style={styles.h2}>{t('about.modernize')}</Text>
             <Text style={styles.body}>
-              Notre objectif est simple : aider les athlètes et salles de sport à obtenir du matériel professionnel de qualité, avec un service client premium et une livraison rapide. SportZone est né pour créer un pont entre les fabricants internationaux et la communauté sportive tunisienne.
+              {t('about.goal')}
             </Text>
           </View>
 
@@ -47,18 +49,18 @@ export default function About() {
                 <LinearGradient colors={['rgba(37,99,235,0.2)', 'rgba(147,51,234,0.2)']} style={styles.iconWrap}>
                   <Ionicons name={it.icon} size={32} color="#60a5fa" />
                 </LinearGradient>
-                <Text style={{ color: '#fff', fontSize: 20, fontWeight: '700', marginBottom: 10 }}>{it.title}</Text>
-                <Text style={{ color: '#9ca3af', textAlign: 'center' }}>{it.desc}</Text>
+                <Text style={{ color: '#fff', fontSize: 20, fontWeight: '700', marginBottom: 10 }}>{t(`about.${it.k}t`)}</Text>
+                <Text style={{ color: '#9ca3af', textAlign: 'center' }}>{t(`about.${it.k}d`)}</Text>
               </View>
             ))}
           </View>
 
           <LinearGradient colors={['rgba(37,99,235,0.3)', 'rgba(147,51,234,0.3)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.final}>
-            <Text style={[styles.h2, { fontSize: 28 }]}>Ensemble, développons la culture fitness en Tunisie</Text>
-            <Text style={{ color: '#d1d5db', fontSize: 20, textAlign: 'center' }}>Merci de faire confiance à SportZone</Text>
+            <Text style={[styles.h2, { fontSize: 28 }]}>{t('about.together')}</Text>
+            <Text style={{ color: '#d1d5db', fontSize: 20, textAlign: 'center' }}>{t('about.thanks')}</Text>
             <Pressable onPress={() => router.navigate('/shop')} style={{ marginTop: 28 }}>
               <LinearGradient colors={['#2563eb', '#9333ea']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.cta}>
-                <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>Découvrir la boutique</Text>
+                <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>{t('about.discover')}</Text>
               </LinearGradient>
             </Pressable>
           </LinearGradient>

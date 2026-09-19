@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import * as Google from 'expo-auth-session/providers/google';
 import * as WebBrowser from 'expo-web-browser';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { AuthOutlineButton } from './AuthCard';
 import { GOOGLE, googleUnavailableReason, isGoogleConfigured } from '../lib/googleConfig';
 
@@ -11,6 +12,7 @@ WebBrowser.maybeCompleteAuthSession();
 
 // Flux : Google renvoie un jeton d'identité → `onIdToken` l'envoie au backend, qui le vérifie et émet le JWT de l'application.
 function GoogleButtonReady({ onIdToken, onError, disabled }) {
+  const { t } = useTranslation();
   const [request, response, promptAsync] = Google.useIdTokenAuthRequest({
     webClientId: GOOGLE.webClientId || undefined,
     androidClientId: GOOGLE.androidClientId || undefined,
@@ -25,11 +27,11 @@ function GoogleButtonReady({ onIdToken, onError, disabled }) {
     if (response.type === 'success') {
       const idToken = response.params?.id_token || response.authentication?.idToken;
       if (idToken) onIdToken(idToken);
-      else onError('Google n\'a pas renvoyé de jeton d\'identité. Veuillez réessayer.');
+      else onError(t('google.noToken'));
     } else if (response.type === 'error') {
-      onError(response.error?.message || 'Erreur lors de la connexion Google.');
+      onError(response.error?.message || t('google.error'));
     } else if (response.type === 'cancel' || response.type === 'dismiss') {
-      onError('Connexion Google annulée.');
+      onError(t('google.cancelled'));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [response]);
@@ -40,13 +42,13 @@ function GoogleButtonReady({ onIdToken, onError, disabled }) {
       await promptAsync();
     } catch {
       setBusy(false);
-      onError('Impossible de démarrer la connexion Google.');
+      onError(t('google.cannotStart'));
     }
   };
 
   return (
     <AuthOutlineButton
-      title="Continuer avec Google"
+      title={t('google.continue')}
       onPress={start}
       disabled={!request || disabled}
       loading={busy}
@@ -56,11 +58,12 @@ function GoogleButtonReady({ onIdToken, onError, disabled }) {
 }
 
 export default function GoogleButton(props) {
+  const { t } = useTranslation();
   // Sans identifiant client pour cette plateforme le hook Google lèverait une erreur : on affiche un bouton explicite.
   if (!isGoogleConfigured()) {
     return (
       <View>
-        <AuthOutlineButton title="Continuer avec Google" onPress={() => props.onError(googleUnavailableReason())} icon={<Ionicons name="logo-google" size={20} color="#fff" />} />
+        <AuthOutlineButton title={t('google.continue')} onPress={() => props.onError(googleUnavailableReason())} icon={<Ionicons name="logo-google" size={20} color="#fff" />} />
         <Text style={{ color: '#64748b', fontSize: 12, marginTop: 8, textAlign: 'center' }}>{googleUnavailableReason()}</Text>
       </View>
     );

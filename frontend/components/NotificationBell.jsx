@@ -3,13 +3,16 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { fetchNotifications, markAllNotificationsRead, markNotificationRead } from '../lib/services';
 import { useLayout } from './Layout';
+import { dateLocale } from '../lib/format';
 
 const POLL_INTERVAL = 30000;
 
 // Cloche de notifications de la Navbar : badge non-lus, liste, « Tout marquer comme lu », rafraîchie toutes les 30 s.
 export default function NotificationBell() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { isWide } = useLayout();
   const [notifications, setNotifications] = useState([]);
@@ -67,13 +70,13 @@ export default function NotificationBell() {
         <Pressable style={styles.overlay} onPress={() => setOpen(false)}>
           <Pressable style={[styles.panel, isWide ? { alignSelf: 'flex-end', marginRight: 24, marginTop: 80 } : { alignSelf: 'center', marginTop: 70 }]} onPress={() => {}}>
             <View style={styles.head}>
-              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>Notifications</Text>
+              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>{t('notif.title')}</Text>
               {unreadCount > 0 && (
-                <Pressable onPress={markAll}><Text style={{ color: '#60a5fa', fontSize: 12 }}>Tout marquer comme lu</Text></Pressable>
+                <Pressable onPress={markAll}><Text style={{ color: '#60a5fa', fontSize: 12 }}>{t('notif.markAll')}</Text></Pressable>
               )}
             </View>
             {notifications.length === 0 ? (
-              <Text style={{ padding: 24, textAlign: 'center', color: '#6b7280', fontSize: 14 }}>Aucune notification</Text>
+              <Text style={{ padding: 24, textAlign: 'center', color: '#6b7280', fontSize: 14 }}>{t('notif.none')}</Text>
             ) : (
               <ScrollView style={{ maxHeight: 384 }}>
                 {notifications.map((n) => (
@@ -82,7 +85,7 @@ export default function NotificationBell() {
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: '#fff', fontSize: 14, fontWeight: '500' }} numberOfLines={1}>{n.title}</Text>
                       <Text style={{ color: '#9ca3af', fontSize: 12, marginTop: 2 }} numberOfLines={2}>{n.message}</Text>
-                      <Text style={{ color: '#4b5563', fontSize: 10, marginTop: 4 }}>{new Date(n.createdAt).toLocaleString('fr-FR')}</Text>
+                      <Text style={{ color: '#4b5563', fontSize: 10, marginTop: 4 }}>{new Date(n.createdAt).toLocaleString(dateLocale())}</Text>
                     </View>
                   </Pressable>
                 ))}

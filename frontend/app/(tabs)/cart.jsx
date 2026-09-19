@@ -4,6 +4,8 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { dataLabel } from '../../lib/labels';
+import { useTranslation } from 'react-i18next';
 import { cartKeyOf, useShop } from '../../context/ShopContext';
 import Footer from '../../components/Footer';
 import { GradientText, useLayout } from '../../components/Layout';
@@ -34,6 +36,7 @@ const SumRow = ({ label, children }) => (
 );
 
 export default function Cart() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { isWide } = useLayout();
   const {
@@ -60,12 +63,12 @@ export default function Cart() {
       setCoupon({ code: res.coupon.code, discountAmount: res.discountAmount });
     } catch (e) {
       setCoupon(null);
-      setCouponError(errorMessage(e, 'Code promo invalide'));
+      setCouponError(errorMessage(e, t('cart.couponInvalid')));
     }
   };
 
   const proceed = async () => {
-    if (cartCount === 0) return setCheckoutError('Votre panier est vide');
+    if (cartCount === 0) return setCheckoutError(t('cart.emptyError'));
     setCheckingStock(true);
     setCheckoutError('');
     try {
@@ -75,15 +78,15 @@ export default function Cart() {
         setStockIssues(
           results.filter((r) => !r.available).map((r) => {
             const ci = cart.find((c) => c.id === r.productId && (c.size || null) === (r.size || null));
-            return { name: ci?.name || 'Article', availableStock: r.availableStock };
+            return { name: ci?.name || t('cart.article'), availableStock: r.availableStock };
           })
         );
-        return setCheckoutError('Certains articles ne sont plus disponibles en quantité suffisante');
+        return setCheckoutError(t('cart.stockError'));
       }
       setStockIssues([]);
       router.push({ pathname: '/checkout', params: coupon ? { couponCode: coupon.code, couponDiscount: String(coupon.discountAmount) } : {} });
     } catch (e) {
-      setCheckoutError(errorMessage(e, 'Impossible de vérifier le stock. Réessayez.'));
+      setCheckoutError(errorMessage(e, t('cart.stockCheckError')));
     } finally {
       setCheckingStock(false);
     }
@@ -93,13 +96,13 @@ export default function Cart() {
     return (
       <LinearGradient colors={['#111827', '#000']} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
         <Ionicons name="bag-outline" size={112} color="#374151" style={{ marginBottom: 24 }} />
-        <Text style={{ color: '#d1d5db', fontSize: 36, fontWeight: '700', marginBottom: 14 }}>Panier vide</Text>
+        <Text style={{ color: '#d1d5db', fontSize: 36, fontWeight: '700', marginBottom: 14 }}>{t('cart.emptyTitle')}</Text>
         <Text style={{ color: '#9ca3af', fontSize: 18, textAlign: 'center', maxWidth: 420, marginBottom: 32 }}>
-          Votre panier est vide. Ajoutez des produits depuis la boutique.
+          {t('cart.emptyText')}
         </Text>
         <Pressable onPress={() => router.navigate('/shop')}>
           <LinearGradient colors={['#2563eb', '#9333ea']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 32, paddingVertical: 16, borderRadius: 12 }}>
-            <Text style={{ color: '#fff', fontWeight: '700', fontSize: 18 }}>Explorer la boutique</Text>
+            <Text style={{ color: '#fff', fontWeight: '700', fontSize: 18 }}>{t('cart.explore')}</Text>
           </LinearGradient>
         </Pressable>
       </LinearGradient>
@@ -114,23 +117,23 @@ export default function Cart() {
         <View style={{ width: '100%', maxWidth: 1152, alignSelf: 'center', paddingHorizontal: isWide ? 32 : 16, paddingVertical: 64 }}>
           {/* En-tête */}
           <View style={{ alignItems: 'center', marginBottom: 48 }}>
-            <GradientText align="center" style={styles.title}>Mon Panier</GradientText>
+            <GradientText align="center" style={styles.title}>{t('cart.title')}</GradientText>
             <View style={styles.stats}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Ionicons name="bag-handle-outline" size={20} color="#9ca3af" />
-                <Text style={{ color: '#9ca3af' }}>{cartCount} article{cartCount > 1 ? 's' : ''}</Text>
+                <Text style={{ color: '#9ca3af' }}>{t('cart.itemCount', { count: cartCount })}</Text>
               </View>
               {cartCount > 0 && (
                 <>
                   {isWide && <View style={styles.sep} />}
                   <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
                     <Text style={{ color: '#fff', fontSize: 20, fontWeight: '700' }}>{fmt(cartTotal)}</Text>
-                    <Text style={{ color: '#9ca3af', fontSize: 14 }}>TND</Text>
+                    <Text style={{ color: '#9ca3af', fontSize: 14 }}>{t('common.currency')}</Text>
                   </View>
                   {isWide && <View style={styles.sep} />}
                   <Pressable onPress={clearCart} style={styles.clear}>
                     <Ionicons name="trash-outline" size={14} color="#f87171" />
-                    <Text style={{ color: '#f87171', fontSize: 14 }}>Vider le panier</Text>
+                    <Text style={{ color: '#f87171', fontSize: 14 }}>{t('cart.clear')}</Text>
                   </Pressable>
                 </>
               )}
@@ -139,9 +142,9 @@ export default function Cart() {
 
           {stockIssues.length > 0 && (
             <View style={styles.issues}>
-              <Text style={{ color: '#f87171', fontWeight: '500', marginBottom: 8 }}>Stock insuffisant pour :</Text>
+              <Text style={{ color: '#f87171', fontWeight: '500', marginBottom: 8 }}>{t('cart.stockInsufficient')}</Text>
               {stockIssues.map((it, i) => (
-                <Text key={i} style={{ color: '#fca5a5', fontSize: 14 }}>• {it.name} — {it.availableStock} disponible(s)</Text>
+                <Text key={i} style={{ color: '#fca5a5', fontSize: 14 }}>• {it.name} — {t('cart.availableCount', { count: it.availableStock })}</Text>
               ))}
             </View>
           )}
@@ -164,9 +167,9 @@ export default function Cart() {
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <Text style={styles.name} numberOfLines={1}>{item.name}</Text>
                       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
-                        {item.category ? <Pill label={item.category} blue /> : null}
-                        {item.size ? <Pill label={`Taille ${item.size}`} /> : null}
-                        {item.color ? <Pill label={item.color} /> : null}
+                        {item.category ? <Pill label={dataLabel(t, item.category)} blue /> : null}
+                        {item.size ? <Pill label={`${t('product.size')} ${item.size}`} /> : null}
+                        {item.color ? <Pill label={dataLabel(t, item.color)} /> : null}
                       </View>
 
                       <View style={styles.between}>
@@ -186,16 +189,16 @@ export default function Cart() {
 
                       <View style={styles.foot}>
                         <Text style={{ color: '#9ca3af', fontSize: 14 }}>
-                          Sous-total: <Text style={{ color: '#fff', fontWeight: '700', fontSize: 18 }}>{fmt(item.price * item.quantity)}</Text>
+                          {t('cart.subtotalColon')} <Text style={{ color: '#fff', fontWeight: '700', fontSize: 18 }}>{fmt(item.price * item.quantity)}</Text>
                         </Text>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20 }}>
                           <Pressable onPress={() => saveForLater(key)} style={styles.act}>
                             <Ionicons name="bookmark-outline" size={18} color="#60a5fa" />
-                            <Text style={{ color: '#60a5fa', fontSize: 14 }}>Plus tard</Text>
+                            <Text style={{ color: '#60a5fa', fontSize: 14 }}>{t('cart.later')}</Text>
                           </Pressable>
                           <Pressable onPress={() => removeFromCart(key)} style={styles.act}>
                             <Ionicons name="trash-outline" size={18} color="#ef4444" />
-                            <Text style={{ color: '#ef4444', fontSize: 14 }}>Supprimer</Text>
+                            <Text style={{ color: '#ef4444', fontSize: 14 }}>{t('cart.remove')}</Text>
                           </Pressable>
                         </View>
                       </View>
@@ -206,7 +209,7 @@ export default function Cart() {
 
               {savedForLater.length > 0 && (
                 <View style={{ paddingTop: 32 }}>
-                  <Text style={{ color: '#d1d5db', fontSize: 20, fontWeight: '700', marginBottom: 16 }}>Enregistré pour plus tard ({savedForLater.length})</Text>
+                  <Text style={{ color: '#d1d5db', fontSize: 20, fontWeight: '700', marginBottom: 16 }}>{t('cart.savedLater', { count: savedForLater.length })}</Text>
                   <View style={{ gap: 16 }}>
                     {savedForLater.map((item) => {
                       const key = cartKeyOf(item);
@@ -220,7 +223,7 @@ export default function Cart() {
                             <Text style={{ color: '#c084fc', fontSize: 14 }}>{fmt(item.price)} TND</Text>
                           </View>
                           <Pressable onPress={() => moveToCart(key)} style={styles.back}>
-                            <Text style={{ color: '#60a5fa', fontSize: 14 }}>Remettre au panier</Text>
+                            <Text style={{ color: '#60a5fa', fontSize: 14 }}>{t('cart.moveBack')}</Text>
                           </Pressable>
                           <Pressable onPress={() => removeSavedForLater(key)} hitSlop={8}>
                             <Ionicons name="close" size={18} color="#6b7280" />
@@ -233,7 +236,7 @@ export default function Cart() {
               )}
 
               <View style={{ paddingTop: 8 }}>
-                <RecommendedProducts title="Vous pourriez aussi aimer" exclude={cart.map((c) => c.id)} noBorder compact columns={2} />
+                <RecommendedProducts title={t('cart.mayLike')} exclude={cart.map((c) => c.id)} noBorder compact columns={2} />
               </View>
             </View>
 
@@ -241,40 +244,40 @@ export default function Cart() {
             {cartCount > 0 && (
               <View style={[isWide ? { flex: 1 } : null]}>
                 <View style={[styles.summary, sticky]}>
-                  <GradientText colors={['#60a5fa', '#a855f7']} style={{ fontSize: 24, fontWeight: '700', marginBottom: 24 }}>Récapitulatif</GradientText>
+                  <GradientText colors={['#60a5fa', '#a855f7']} style={{ fontSize: 24, fontWeight: '700', marginBottom: 24 }}>{t('cart.summary')}</GradientText>
 
                   <View style={{ marginBottom: 24 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                       <Ionicons name="pricetag-outline" size={14} color="#9ca3af" />
-                      <Text style={{ color: '#9ca3af', fontSize: 14 }}>Code promo</Text>
+                      <Text style={{ color: '#9ca3af', fontSize: 14 }}>{t('cart.promoCode')}</Text>
                     </View>
                     <View style={{ flexDirection: 'row', gap: 8 }}>
                       <TextInput
                         value={couponInput}
                         onChangeText={setCouponInput}
-                        placeholder="Ex: WELCOME10"
+                        placeholder={t('cart.promoPh')}
                         placeholderTextColor="#6b7280"
                         autoCapitalize="characters"
                         style={styles.coupon}
                       />
                       <Pressable onPress={applyCoupon} style={styles.apply}>
-                        <Text style={{ color: '#fff', fontSize: 14 }}>Appliquer</Text>
+                        <Text style={{ color: '#fff', fontSize: 14 }}>{t('cart.apply')}</Text>
                       </Pressable>
                     </View>
                     {couponError ? <Text style={{ color: '#f87171', fontSize: 12, marginTop: 8 }}>{couponError}</Text> : null}
-                    {coupon ? <Text style={{ color: '#4ade80', fontSize: 12, marginTop: 8 }}>Code "{coupon.code}" appliqué : -{fmt(coupon.discountAmount)} TND</Text> : null}
+                    {coupon ? <Text style={{ color: '#4ade80', fontSize: 12, marginTop: 8 }}>{t('cart.couponApplied', { code: coupon.code, amount: fmt(coupon.discountAmount) })}</Text> : null}
                   </View>
 
                   <View style={{ gap: 16 }}>
-                    <SumRow label="Sous-total"><Text style={{ color: '#fff', fontSize: 20, fontWeight: '700' }}>{fmt(cartTotal)}</Text></SumRow>
-                    {discount > 0 && <SumRow label="Réduction"><Text style={{ color: '#4ade80', fontWeight: '700' }}>-{fmt(discount)}</Text></SumRow>}
-                    <SumRow label="Livraison"><Text style={{ color: '#4ade80', fontWeight: '700' }}>{shipping === 0 ? 'Gratuite' : `${SHIPPING_COST} TND`}</Text></SumRow>
-                    <SumRow label="TVA (19%)"><Text style={{ color: '#9ca3af' }}>{fmt(tax)}</Text></SumRow>
+                    <SumRow label={t('cart.subtotal')}><Text style={{ color: '#fff', fontSize: 20, fontWeight: '700' }}>{fmt(cartTotal)}</Text></SumRow>
+                    {discount > 0 && <SumRow label={t('cart.discount')}><Text style={{ color: '#4ade80', fontWeight: '700' }}>-{fmt(discount)}</Text></SumRow>}
+                    <SumRow label={t('cart.shipping')}><Text style={{ color: '#4ade80', fontWeight: '700' }}>{shipping === 0 ? t('cart.free') : `${SHIPPING_COST} TND`}</Text></SumRow>
+                    <SumRow label={t('cart.vat')}><Text style={{ color: '#9ca3af' }}>{fmt(tax)}</Text></SumRow>
                     <View style={{ paddingTop: 16, borderTopWidth: 1, borderTopColor: '#374151', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Text style={{ color: '#fff', fontSize: 24, fontWeight: '700' }}>Total</Text>
+                      <Text style={{ color: '#fff', fontSize: 24, fontWeight: '700' }}>{t('cart.total')}</Text>
                       <View style={{ alignItems: 'flex-end' }}>
                         <GradientText colors={['#60a5fa', '#a855f7']} style={{ fontSize: 30, fontWeight: '900' }}>{fmt(grandTotal)}</GradientText>
-                        <Text style={{ color: '#9ca3af', fontSize: 14, marginTop: 4 }}>TTC, livraison incluse</Text>
+                        <Text style={{ color: '#9ca3af', fontSize: 14, marginTop: 4 }}>{t('cart.ttc')}</Text>
                       </View>
                     </View>
                   </View>
@@ -283,19 +286,19 @@ export default function Cart() {
                     {checkoutError ? <Text style={{ color: '#f87171', fontSize: 14 }}>{checkoutError}</Text> : null}
                     <Pressable onPress={proceed} disabled={checkingStock} style={{ opacity: checkingStock ? 0.6 : 1 }}>
                       <LinearGradient colors={['#f97316', '#db2777']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.cta}>
-                        <Text style={{ color: '#fff', fontWeight: '700', fontSize: 18 }}>{checkingStock ? 'Vérification du stock...' : 'Passer la commande'}</Text>
+                        <Text style={{ color: '#fff', fontWeight: '700', fontSize: 18 }}>{checkingStock ? t('cart.checking') : t('cart.checkout')}</Text>
                       </LinearGradient>
                     </Pressable>
                     <Pressable onPress={() => router.navigate('/shop')} style={styles.continue}>
-                      <Text style={{ color: '#d1d5db' }}>← Continuer mes achats</Text>
+                      <Text style={{ color: '#d1d5db' }}>{t('cart.continue')}</Text>
                     </Pressable>
                   </View>
 
                   <View style={styles.perks}>
-                    {[['#22c55e', 'Livraison en 24-48h à Tunis'], ['#3b82f6', 'Paiement sécurisé SSL'], ['#a855f7', 'Retours gratuits sous 30 jours']].map(([c, t]) => (
-                      <View key={t} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    {[['#22c55e', t('cart.perk1')], ['#3b82f6', t('cart.perk2')], ['#a855f7', t('cart.perk3')]].map(([c, txt]) => (
+                      <View key={txt} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                         <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c }} />
-                        <Text style={{ color: '#9ca3af', fontSize: 14 }}>{t}</Text>
+                        <Text style={{ color: '#9ca3af', fontSize: 14 }}>{txt}</Text>
                       </View>
                     ))}
                   </View>

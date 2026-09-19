@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import i18n from './i18n';
 
 // Identifiants OAuth Google (publics, ce ne sont pas des secrets). Définis dans .env :
 //   EXPO_PUBLIC_GOOGLE_CLIENT_ID          → client « Web » (utilisé pour `expo start --web`)
@@ -18,5 +19,5 @@ export const isGoogleConfigured = () => !!googleClientIdForPlatform();
 
 export const googleUnavailableReason = () =>
   Platform.OS === 'web'
-    ? 'Connexion Google non configurée (EXPO_PUBLIC_GOOGLE_CLIENT_ID manquant).'
-    : "Connexion Google indisponible dans Expo Go : elle nécessite un build de développement et l'identifiant client Google de cette plateforme (voir README).";
+    ? i18n.t('google.notConfigured')
+    : i18n.t('google.expoGo');

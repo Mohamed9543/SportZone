@@ -6,7 +6,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useShop } from '../context/ShopContext';
 import { resolveImageUrl } from '../lib/api';
+import { useTranslation } from 'react-i18next';
 import { colors } from '../lib/theme';
+import { dataLabel } from '../lib/labels';
 
 const FALLBACK = 'https://images.unsplash.com/photo-1536922246289-88c42f957773?w=800&auto=format&fit=crop&q=80';
 
@@ -29,11 +31,12 @@ const Stars = ({ rating }) => {
 // Carte produit du site (composant Products) : badge Vedette / stock, pastille catégorie, description,
 // étoiles, prix violet, boutons « Voir détails » et « + Panier », ligne « Marque ».
 const ProductCard = ({ product, width }) => {
+  const { t } = useTranslation();
   const router = useRouter();
   const { addToCart } = useShop();
   const [added, setAdded] = useState(false);
   const id = product._id || product.id;
-  const category = product.category || product.cat || 'Non catégorisé';
+  const category = dataLabel(t, product.category || product.cat) || t('card.uncategorized');
   const rating = product.rating || 4.5;
   const stock = product.stock ?? 0;
 
@@ -50,13 +53,13 @@ const ProductCard = ({ product, width }) => {
         <Image source={{ uri: productImage(product) }} style={styles.img} contentFit="cover" transition={150} />
         {product.isFeatured && (
           <LinearGradient colors={['#eab308', '#f97316']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.pill, { left: 12 }]}>
-            <Text style={[styles.pillText, { color: '#000' }]}>⭐ Vedette</Text>
+            <Text style={[styles.pillText, { color: '#000' }]}>{t('card.featured')}</Text>
           </LinearGradient>
         )}
         {stock <= 0 ? (
-          <View style={[styles.pill, { right: 12, backgroundColor: '#ef4444' }]}><Text style={styles.pillText}>Rupture</Text></View>
+          <View style={[styles.pill, { right: 12, backgroundColor: '#ef4444' }]}><Text style={styles.pillText}>{t('card.soldOut')}</Text></View>
         ) : stock <= 5 ? (
-          <View style={[styles.pill, { right: 12, backgroundColor: '#f97316' }]}><Text style={styles.pillText}>Stock limité</Text></View>
+          <View style={[styles.pill, { right: 12, backgroundColor: '#f97316' }]}><Text style={styles.pillText}>{t('card.limited')}</Text></View>
         ) : null}
       </Pressable>
 
@@ -64,16 +67,16 @@ const ProductCard = ({ product, width }) => {
         <View style={styles.between}>
           <Text style={styles.catPill}>{category}</Text>
           <Text style={{ fontSize: 12, color: stock > 0 ? '#4ade80' : '#f87171' }}>
-            {stock > 0 ? `${stock} en stock` : 'Rupture de stock'}
+            {stock > 0 ? t('shop.inStock', { count: stock }) : t('shop.outOfStock')}
           </Text>
         </View>
         <Text style={styles.name} numberOfLines={1}>{product.name}</Text>
         <Text style={styles.desc} numberOfLines={2}>
-          {product.shortDescription || (product.description ? `${product.description.substring(0, 100)}...` : 'Produit de qualité')}
+          {product.shortDescription || (product.description ? `${product.description.substring(0, 100)}...` : t('card.quality'))}
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14 }}>
           <Stars rating={rating} />
-          <Text style={[styles.muted, { marginLeft: 8 }]}>({product.reviewsCount || 0} avis)</Text>
+          <Text style={[styles.muted, { marginLeft: 8 }]}>({t('pd.reviewsCount', { count: product.reviewsCount || 0 })})</Text>
         </View>
 
         <View style={{ flexDirection: 'row', alignItems: 'baseline', marginBottom: 12 }}>
@@ -84,17 +87,17 @@ const ProductCard = ({ product, width }) => {
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Pressable style={{ flex: 1 }} onPress={() => router.push(`/product/${id}`)}>
             <LinearGradient colors={['#9333ea', '#2563eb']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.btn}>
-              <Text style={styles.btnText}>Voir détails</Text>
+              <Text style={styles.btnText}>{t('card.details')}</Text>
             </LinearGradient>
           </Pressable>
           <Pressable onPress={add} disabled={stock <= 0} style={[styles.btn, styles.btnGhost, { flex: 1 }, stock <= 0 && { opacity: 0.5 }]}>
-            <Text style={[styles.btnText, { color: '#e5e7eb' }]}>{stock <= 0 ? 'Indisponible' : added ? '✓ Ajouté' : '+ Panier'}</Text>
+            <Text style={[styles.btnText, { color: '#e5e7eb' }]}>{stock <= 0 ? t('card.unavailable') : added ? t('card.added') : t('card.addCart')}</Text>
           </Pressable>
         </View>
 
         {product.brand ? (
           <View style={styles.brandRow}>
-            <Text style={{ fontSize: 12, color: '#9ca3af' }}>Marque: <Text style={{ color: '#d1d5db', fontWeight: '500' }}>{product.brand}</Text></Text>
+            <Text style={{ fontSize: 12, color: '#9ca3af' }}>{t('card.brand')} <Text style={{ color: '#d1d5db', fontWeight: '500' }}>{product.brand}</Text></Text>
           </View>
         ) : null}
       </View>

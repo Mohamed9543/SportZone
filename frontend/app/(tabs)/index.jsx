@@ -29,10 +29,10 @@ const SPORTS = [
 ];
 
 const SERVICES = [
-  { icon: 'car-outline', title: 'Free Shipping', description: 'Free Shipping on All Orders' },
-  { icon: 'checkmark-circle-outline', title: 'Money Back Guarantee', description: '30 Days Money Back' },
-  { icon: 'shield-checkmark-outline', title: 'Secure Payment', description: 'All Payments Are 100% Secure' },
-  { icon: 'headset-outline', title: '24/7 Support', description: 'Dedicated Support Team' },
+  { icon: 'car-outline', k: 's1' },
+  { icon: 'checkmark-circle-outline', k: 's2' },
+  { icon: 'shield-checkmark-outline', k: 's3' },
+  { icon: 'headset-outline', k: 's4' },
 ];
 
 const Hero = () => {
@@ -75,7 +75,7 @@ const Hero = () => {
           </Pressable>
 
           <View style={{ flexDirection: 'row', gap: 28, marginTop: 32 }}>
-            {[['5000+', t('home.statsAthletes')], ['Premium', t('home.statsQuality')], ['5-Year', t('home.statsWarranty')]].map(([v, l]) => (
+            {[['5000+', t('home.statsAthletes')], [t('home.premium'), t('home.statsQuality')], [t('home.fiveYear'), t('home.statsWarranty')]].map(([v, l]) => (
               <View key={l}>
                 <Text style={{ color: '#fff', fontSize: isWide ? 24 : 18, fontWeight: '700' }}>{v}</Text>
                 <Text style={{ color: 'rgba(255,255,255,0.8)', fontSize: 13 }}>{l}</Text>
@@ -110,22 +110,23 @@ const Hero = () => {
 };
 
 const Banner = () => {
+  const { t } = useTranslation();
   const router = useRouter();
   const { isWide } = useLayout();
   return (
     <View style={{ width: '100%', paddingHorizontal: isWide ? 24 : 16, paddingVertical: isWide ? 64 : 24 }}>
       <LinearGradient colors={['rgba(59,130,246,0.15)', 'rgba(168,85,247,0.15)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.banner, isWide && { flexDirection: 'row', alignItems: 'center', minHeight: 560 }]}>
         <View style={[{ padding: isWide ? 64 : 24 }, isWide && { flex: 1 }]}>
-          <Text style={styles.bannerTag}>OFFRE LIMITÉE</Text>
-          <Text style={[styles.bannerTitle, isWide && { fontSize: 96, lineHeight: 96 }]}>VENTE</Text>
-          <Text style={[styles.bannerTitle2, isWide && { fontSize: 36 }]}>ÉTÉ 2024</Text>
-          <Text style={[styles.bannerTitle3, isWide && { fontSize: 24 }]}>JUSQU'À 70% DE RÉDUCTION</Text>
-          <Text style={[styles.bannerText, isWide && { fontSize: 18, maxWidth: 448 }]}>Préparez-vous pour la saison avec notre collection premium de sportswear</Text>
-          <Text style={styles.bannerDate}>Valable jusqu'au : 31 Août 2024</Text>
+          <Text style={styles.bannerTag}>{t('home.limitedOffer')}</Text>
+          <Text style={[styles.bannerTitle, isWide && { fontSize: 96, lineHeight: 96 }]}>{t('home.saleWord')}</Text>
+          <Text style={[styles.bannerTitle2, isWide && { fontSize: 36 }]}>{t('home.summer2024')}</Text>
+          <Text style={[styles.bannerTitle3, isWide && { fontSize: 24 }]}>{t('home.upTo70')}</Text>
+          <Text style={[styles.bannerText, isWide && { fontSize: 18, maxWidth: 448 }]}>{t('home.bannerText')}</Text>
+          <Text style={styles.bannerDate}>{t('home.validUntil')}</Text>
           {!isWide && <BannerImage />}
           <Pressable onPress={() => router.navigate('/shop')} style={{ marginTop: isWide ? 8 : 22, alignSelf: 'flex-start' }}>
             <LinearGradient colors={['#2563eb', '#9333ea']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.bannerBtn}>
-              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 18 }}>Acheter maintenant</Text>
+              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 18 }}>{t('home.buyNow')}</Text>
             </LinearGradient>
           </Pressable>
         </View>
@@ -136,21 +137,23 @@ const Banner = () => {
 };
 
 const BannerImage = () => {
+  const { t } = useTranslation();
   const { isWide } = useLayout();
   return (
   <ImageBackground source={require('../../assets/home/home2.jpg')} style={[styles.bannerImg, isWide && { height: 520, maxHeight: 520 }]} imageStyle={{ borderRadius: 16, borderWidth: 4, borderColor: 'rgba(255,255,255,0.2)' }}>
     <LinearGradient colors={['transparent', 'rgba(0,0,0,0.25)']} style={[StyleSheet.absoluteFill, { borderRadius: 16 }]} />
     <LinearGradient colors={['#3b82f6', '#a855f7']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.bannerPill}>
-      <Text style={{ color: '#fff', fontWeight: '700', fontSize: 13 }}>SUMMER</Text>
+      <Text style={{ color: '#fff', fontWeight: '700', fontSize: 13 }}>{t('home.bannerPill')}</Text>
     </LinearGradient>
     <LinearGradient colors={['#f97316', '#ef4444']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.bannerDiscount}>
-      <Text style={{ color: '#fff', fontWeight: '700', fontSize: 13 }}>OFFRE LIMITÉE</Text>
+      <Text style={{ color: '#fff', fontWeight: '700', fontSize: 13 }}>{t('home.limitedOffer')}</Text>
     </LinearGradient>
   </ImageBackground>
   );
 };
 
 const ShopBySport = () => {
+  const { t } = useTranslation();
   const router = useRouter();
   const { isWide, isMedium, width } = useLayout();
   const pad = isWide ? 24 : 16;
@@ -161,7 +164,7 @@ const ShopBySport = () => {
   return (
     <View style={{ backgroundColor: '#111827', paddingVertical: 64 }}>
       <View style={{ width: '100%', paddingHorizontal: pad }}>
-        <Text style={[styles.h2, isWide && { fontSize: 48 }]}>SHOP BY SPORT</Text>
+        <Text style={[styles.h2, isWide && { fontSize: 48 }]}>{t('home.shopBySport')}</Text>
         <View onLayout={onGridLayout} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 32, width: '100%' }}>
           {SPORTS.map((s) => (
             <Pressable key={s.title} onPress={() => go(s.title)} style={[styles.sport, { width: w, height: isWide ? 384 : 320 }]}>
@@ -169,11 +172,11 @@ const ShopBySport = () => {
               <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.3)' }]} />
               <Image source={s.img} style={styles.sportImg} contentFit="contain" contentPosition="bottom right" />
               <View style={{ padding: 28, position: 'absolute', bottom: 0, left: 0 }}>
-                <Text style={{ color: '#fff', fontWeight: '300', letterSpacing: 1, opacity: 0.9 }}>Enjoy</Text>
-                <Text style={{ color: '#fff', fontSize: 20, fontWeight: '500' }}>With</Text>
-                <Text style={styles.bigText}>{s.bigText}</Text>
+                <Text style={{ color: '#fff', fontWeight: '300', letterSpacing: 1, opacity: 0.9 }}>{t('home.enjoy')}</Text>
+                <Text style={{ color: '#fff', fontSize: 20, fontWeight: '500' }}>{t('home.with')}</Text>
+                <Text style={styles.bigText}>{t(`home.big.${s.title}`)}</Text>
                 <Pressable onPress={() => go(s.title)} style={styles.browse}>
-                  <Text style={{ color: s.btn, fontWeight: '700', letterSpacing: 1 }}>Browse</Text>
+                  <Text style={{ color: s.btn, fontWeight: '700', letterSpacing: 1 }}>{t('home.browse')}</Text>
                 </Pressable>
               </View>
             </Pressable>
@@ -185,6 +188,7 @@ const ShopBySport = () => {
 };
 
 const Services = () => {
+  const { t } = useTranslation();
   const { isWide, isMedium } = useLayout();
   const [gridW, onGridLayout] = useMeasuredWidth(Math.max(0, useLayout().width - 48 - 20));
   const cols = isWide ? 4 : isMedium ? 2 : 1;
@@ -192,13 +196,13 @@ const Services = () => {
   return (
     <View style={{ backgroundColor: '#111827', paddingVertical: 64 }}>
       <Container>
-        <Text style={[styles.h2, { fontSize: isWide ? 36 : 28 }]}>WHY CHOOSE US</Text>
+        <Text style={[styles.h2, { fontSize: isWide ? 36 : 28 }]}>{t('home.whyUs')}</Text>
         <View onLayout={onGridLayout} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 32, width: '100%' }}>
           {SERVICES.map((s) => (
-            <View key={s.title} style={[styles.service, { width: w }]}>
+            <View key={s.k} style={[styles.service, { width: w }]}>
               <Ionicons name={s.icon} size={48} color={colors.primary} style={{ marginBottom: 14 }} />
-              <Text style={{ color: '#fff', fontSize: 22, fontWeight: '700', marginBottom: 8, textAlign: 'center' }}>{s.title}</Text>
-              <Text style={{ color: '#d1d5db', textAlign: 'center' }}>{s.description}</Text>
+              <Text style={{ color: '#fff', fontSize: 22, fontWeight: '700', marginBottom: 8, textAlign: 'center' }}>{t(`home.${s.k}t`)}</Text>
+              <Text style={{ color: '#d1d5db', textAlign: 'center' }}>{t(`home.${s.k}d`)}</Text>
             </View>
           ))}
         </View>
@@ -208,6 +212,7 @@ const Services = () => {
 };
 
 export default function Home() {
+  const { t } = useTranslation();
   const router = useRouter();
   const scrollRef = useRef(null);
   const { gridCols } = useLayout();
@@ -222,12 +227,12 @@ export default function Home() {
       setError('');
       setFeatured((await fetchFeaturedProducts()) || []);
     } catch (e) {
-      setError(errorMessage(e, 'Impossible de charger les produits'));
+      setError(errorMessage(e, t('shop.loadError')));
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -246,10 +251,10 @@ export default function Home() {
 
         <View style={{ backgroundColor: '#1f2937', paddingVertical: 64 }}>
           <Container>
-            <Text style={[styles.h2, { fontSize: 30, textTransform: 'none', marginBottom: 12 }]}>Produits en Vedette</Text>
-            <Text style={{ color: colors.muted, textAlign: 'center', marginBottom: 12 }}>Découvrez notre sélection de produits les plus populaires</Text>
+            <Text style={[styles.h2, { fontSize: 30, textTransform: 'none', marginBottom: 12 }]}>{t('home.featuredTitle')}</Text>
+            <Text style={{ color: colors.muted, textAlign: 'center', marginBottom: 12 }}>{t('home.featuredSub')}</Text>
             <Text style={{ color: colors.muted, textAlign: 'center', fontSize: 14, marginBottom: 40 }}>
-              {featured.length} produit{featured.length !== 1 ? 's' : ''} disponible{featured.length !== 1 ? 's' : ''}
+              {t('shop.productsAvailable', { count: featured.length })}
             </Text>
             <ErrorBox message={error} />
             {loading ? <View style={{ height: 120 }}><Loader /></View> : (
@@ -260,7 +265,7 @@ export default function Home() {
             {featured.length >= 8 && (
               <Pressable onPress={() => router.navigate('/shop')} style={{ alignSelf: 'center', marginTop: 48 }}>
                 <LinearGradient colors={['#9333ea', '#2563eb']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 32, paddingVertical: 13, borderRadius: 30 }}>
-                  <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>Voir tous les produits ({featured.length}+)</Text>
+                  <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>{t('home.viewAllProducts', { count: featured.length })}</Text>
                 </LinearGradient>
               </Pressable>
             )}

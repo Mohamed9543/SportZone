@@ -2,6 +2,7 @@ import React from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 
 // Fond + carte centrée des pages Connexion / Inscription du site (dégradé bleu nuit, carte slate arrondie).
 export const AuthScreen = ({ subtitle, children }) => (
@@ -41,13 +42,16 @@ export const AuthInput = ({ secure, style, ...props }) => {
   );
 };
 
-export const AuthButton = ({ title, loading, onPress }) => (
+export const AuthButton = ({ title, loading, onPress }) => {
+  const { t } = useTranslation();
+  return (
   <Pressable onPress={onPress} disabled={loading} style={{ opacity: loading ? 0.7 : 1 }}>
     <LinearGradient colors={['#3b82f6', '#9333ea']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.btn}>
-      <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>{loading ? 'Veuillez patienter...' : title}</Text>
+      <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>{loading ? t('auth.wait') : title}</Text>
     </LinearGradient>
   </Pressable>
-);
+  );
+};
 
 export const AuthError = ({ title, message }) =>
   message ? (
@@ -80,20 +84,26 @@ export const AuthNotice = ({ message }) =>
     </View>
   ) : null;
 
-export const AuthDivider = ({ label = 'ou' }) => (
+export const AuthDivider = ({ label }) => {
+  const { t } = useTranslation();
+  return (
   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 20 }}>
     <View style={{ flex: 1, height: 1, backgroundColor: 'rgba(59,130,246,0.2)' }} />
-    <Text style={{ color: '#64748b', fontSize: 13 }}>{label}</Text>
+    <Text style={{ color: '#64748b', fontSize: 13 }}>{label || t('auth.or')}</Text>
     <View style={{ flex: 1, height: 1, backgroundColor: 'rgba(59,130,246,0.2)' }} />
   </View>
-);
+  );
+};
 
 // Bouton secondaire (contour bleu, comme les champs de la carte d'authentification)
-export const AuthOutlineButton = ({ title, onPress, icon, disabled, loading }) => (
+export const AuthOutlineButton = ({ title, onPress, icon, disabled, loading }) => {
+  const { t } = useTranslation();
+  return (
   <Pressable onPress={onPress} disabled={disabled || loading} style={{ opacity: disabled || loading ? 0.6 : 1 }}>
     <View style={styles.outline}>
       {icon}
-      <Text style={{ color: '#fff', fontWeight: '600', fontSize: 15 }}>{loading ? 'Veuillez patienter...' : title}</Text>
+      <Text style={{ color: '#fff', fontWeight: '600', fontSize: 15 }}>{loading ? t('auth.wait') : title}</Text>
     </View>
   </Pressable>
-);
+  );
+};

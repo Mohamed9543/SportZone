@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import '../lib/i18n';
+import { useTranslation } from 'react-i18next';
 import ShopProvider, { useShop } from '../context/ShopContext';
 import Navbar from '../components/Navbar';
 import { colors } from '../lib/theme';
@@ -32,6 +33,7 @@ function AuthGate() {
 }
 
 function AppStack() {
+  const { t } = useTranslation();
   const { ready } = useShop();
   // Le navigateur reste monté ; un écran noir le recouvre tant que la session n'est pas lue (pas de flash de l'accueil).
   return (
@@ -44,12 +46,12 @@ function AppStack() {
             }}
           >
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="product/[id]" options={{ title: 'Produit' }} />
-            <Stack.Screen name="checkout" options={{ title: 'Commande' }} />
-            <Stack.Screen name="tracking/[orderId]" options={{ title: 'Suivi de commande' }} />
-            <Stack.Screen name="orders" options={{ title: 'Mes commandes' }} />
-            <Stack.Screen name="login" options={{ title: 'Connexion' }} />
-            <Stack.Screen name="signup" options={{ title: 'Inscription' }} />
+            <Stack.Screen name="product/[id]" options={{ title: t('screen.product') }} />
+            <Stack.Screen name="checkout" options={{ title: t('screen.checkout') }} />
+            <Stack.Screen name="tracking/[orderId]" options={{ title: t('screen.tracking') }} />
+            <Stack.Screen name="orders" options={{ title: t('screen.orders') }} />
+            <Stack.Screen name="login" options={{ title: t('screen.login') }} />
+            <Stack.Screen name="signup" options={{ title: t('screen.signup') }} />
     </Stack>
     {!ready && <View pointerEvents="none" style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: colors.bg }} />}
     </>

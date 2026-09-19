@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { useShop } from '../../context/ShopContext';
 import { productImage } from '../../components/ProductCard';
 import Footer from '../../components/Footer';
@@ -14,6 +15,7 @@ import api, { errorMessage, resolveImageUrl } from '../../lib/api';
 import { fetchProductById, fetchProductReviews, fetchRelatedProducts } from '../../lib/services';
 import { trackProductView } from '../../lib/recent';
 import { colors } from '../../lib/theme';
+import { dataLabel } from '../../lib/labels';
 
 const SIZE_GUIDE = [
   { size: 'S', chest: '86-91 cm', waist: '71-76 cm' },
@@ -34,6 +36,7 @@ const OptionChip = ({ label, active, onPress }) => (
 );
 
 export default function ProductDetail() {
+  const { t } = useTranslation();
   const { id } = useLocalSearchParams();
   const router = useRouter();
   const scrollRef = useRef(null);
@@ -79,7 +82,7 @@ export default function ProductDetail() {
             .catch(() => {});
         }
       } catch (e) {
-        if (!cancelled) setError(errorMessage(e, 'Impossible de charger ce produit. Vérifiez que le backend est démarré.'));
+        if (!cancelled) setError(errorMessage(e, t('pd.loadError')));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -101,8 +104,8 @@ export default function ProductDetail() {
   if (!product) {
     return (
       <GradientScreen>
-        <Empty emoji="😕" title="Produit non trouvé" subtitle={error}
-          action={<Button title="Retour à la boutique" onPress={() => router.replace('/shop')} style={{ alignSelf: 'stretch' }} />} />
+        <Empty emoji="😕" title={t('pd.notFound')} subtitle={error}
+          action={<Button title={t('product.backToShop')} onPress={() => router.replace('/shop')} style={{ alignSelf: 'stretch' }} />} />
       </GradientScreen>
     );
   }
@@ -112,14 +115,14 @@ export default function ProductDetail() {
   const reviewsCount = reviews.length || product.reviewsCount || 0;
   const avg = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : product.rating || 0;
   const avail = stock === 0
-    ? { label: 'Rupture de stock', color: '#f87171', dot: '#ef4444' }
+    ? { label: t('shop.outOfStock'), color: '#f87171', dot: '#ef4444' }
     : stock <= 5
-    ? { label: `Stock faible (${stock})`, color: '#fb923c', dot: '#f97316' }
-    : { label: `Disponible (${stock} en stock)`, color: '#4ade80', dot: '#22c55e' };
+    ? { label: t('shop.lowStock', { count: stock }), color: '#fb923c', dot: '#f97316' }
+    : { label: t('pd.available', { count: stock }), color: '#4ade80', dot: '#22c55e' };
 
   const handleSubmitReview = async () => {
     setReviewError('');
-    if (!reviewForm.comment.trim()) return setReviewError('Veuillez écrire un commentaire');
+    if (!reviewForm.comment.trim()) return setReviewError(t('pd.writeComment'));
     setSubmittingReview(true);
     try {
       const body = new FormData();
@@ -129,7 +132,7 @@ export default function ProductDetail() {
       setReviewForm({ rating: 5, comment: '' });
       fetchProductReviews(id).then((r) => setReviews(r || [])).catch(() => {});
     } catch (e) {
-      setReviewError(errorMessage(e, "Impossible d'envoyer votre avis"));
+      setReviewError(errorMessage(e, t('pd.reviewError')));
     } finally {
       setSubmittingReview(false);
     }
@@ -153,7 +156,7 @@ export default function ProductDetail() {
 
   const toggleWishlist = async () => {
     if (!user) {
-      setWishMsg('Connectez-vous pour ajouter des produits à votre wishlist');
+      setWishMsg(t('pd.wishLogin'));
       return setTimeout(() => setWishMsg(''), 2500);
     }
     setWishBusy(true);
@@ -162,7 +165,7 @@ export default function ProductDetail() {
       else await api.post(`/auth/wishlist/${id}`);
       setInWishlist(!inWishlist);
     } catch {
-      setWishMsg('Impossible de mettre à jour la wishlist');
+      setWishMsg(t('pd.wishError'));
       setTimeout(() => setWishMsg(''), 2500);
     } finally {
       setWishBusy(false);
@@ -177,7 +180,7 @@ export default function ProductDetail() {
         <Container style={{ paddingTop: 20, paddingBottom: 8 }}>
           <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/shop'))} style={styles.back}>
             <Ionicons name="chevron-back" size={20} color="#9ca3af" />
-            <Text style={{ color: '#9ca3af', fontSize: 15 }}>Retour à la boutique</Text>
+            <Text style={{ color: '#9ca3af', fontSize: 15 }}>{t('product.backToShop')}</Text>
           </Pressable>
 
           <View style={isWide ? { flexDirection: 'row', gap: 64, alignItems: 'flex-start' } : undefined}>
@@ -187,7 +190,7 @@ export default function ProductDetail() {
             <Image source={{ uri: resolveImageUrl(images[selectedImage]?.url) }} style={{ width: '100%', aspectRatio: 1 }} contentFit="cover" />
             {product.isFeatured && (
               <LinearGradient colors={['#f97316', '#dc2626']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.tag, { left: 20 }]}>
-                <Text style={styles.tagText}>Populaire</Text>
+                <Text style={styles.tagText}>{t('product.popular')}</Text>
               </LinearGradient>
             )}
             {onSale && (
@@ -218,7 +221,7 @@ export default function ProductDetail() {
               <View style={[styles.availDot, { backgroundColor: avail.dot }]} />
               <Text style={{ color: avail.color, flexShrink: 1 }}>{avail.label}</Text>
             </View>
-            <Text style={{ color: '#9ca3af', fontSize: 14 }}>Marque: <Text style={{ color: '#fff', fontWeight: '500' }}>{product.brand}</Text></Text>
+            <Text style={{ color: '#9ca3af', fontSize: 14 }}>{t('pd.brand')} <Text style={{ color: '#fff', fontWeight: '500' }}>{product.brand}</Text></Text>
           </View>
 
           </View>
@@ -226,8 +229,8 @@ export default function ProductDetail() {
           <View style={isWide ? { flex: 1 } : { marginTop: 28 }}>
             <View style={styles.catPill}>
               <Ionicons name="pricetag-outline" size={16} color="#c084fc" />
-              <Text style={{ color: '#c084fc', fontWeight: '500', fontSize: 14 }}>{product.category}</Text>
-              {product.subcategory ? <><Text style={{ color: '#6b7280' }}>•</Text><Text style={{ color: '#9ca3af', fontSize: 14 }}>{product.subcategory}</Text></> : null}
+              <Text style={{ color: '#c084fc', fontWeight: '500', fontSize: 14 }}>{dataLabel(t, product.category)}</Text>
+              {product.subcategory ? <><Text style={{ color: '#6b7280' }}>•</Text><Text style={{ color: '#9ca3af', fontSize: 14 }}>{dataLabel(t, product.subcategory)}</Text></> : null}
             </View>
 
             <GradientText>{product.name}</GradientText>
@@ -240,7 +243,7 @@ export default function ProductDetail() {
                 <Text style={{ marginLeft: 8, color: '#fff', fontSize: 18, fontWeight: '700' }}>{avg.toFixed(1)}/5</Text>
               </View>
               <Text style={{ color: '#9ca3af' }}>•</Text>
-              <Text style={{ color: '#9ca3af' }}>{reviewsCount} avis</Text>
+              <Text style={{ color: '#9ca3af' }}>{t('pd.reviewsCount', { count: reviewsCount })}</Text>
             </View>
 
             <View style={styles.priceBox}>
@@ -253,10 +256,10 @@ export default function ProductDetail() {
             {product.sizes?.length > 0 && (
               <View style={{ marginTop: 28 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Text style={styles.optLabel}>Taille</Text>
+                  <Text style={styles.optLabel}>{t('product.size')}</Text>
                   <Pressable onPress={() => setShowGuide(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 12 }}>
                     <Ionicons name="resize-outline" size={16} color="#60a5fa" />
-                    <Text style={{ color: '#60a5fa', fontSize: 14 }}>Guide des tailles</Text>
+                    <Text style={{ color: '#60a5fa', fontSize: 14 }}>{t('pd.sizeGuide')}</Text>
                   </Pressable>
                 </View>
                 <View style={styles.optWrap}>
@@ -266,16 +269,16 @@ export default function ProductDetail() {
             )}
             {product.colors?.length > 0 && (
               <View style={{ marginTop: 28 }}>
-                <Text style={styles.optLabel}>Couleur</Text>
+                <Text style={styles.optLabel}>{t('product.color')}</Text>
                 <View style={styles.optWrap}>
-                  {product.colors.map((c) => <OptionChip key={c} label={c} active={color === c} onPress={() => setColor(c)} />)}
+                  {product.colors.map((c) => <OptionChip key={c} label={dataLabel(t, c)} active={color === c} onPress={() => setColor(c)} />)}
                 </View>
               </View>
             )}
 
             {/* Quantité */}
             <View style={{ marginTop: 28 }}>
-              <Text style={styles.optLabel}>Quantité</Text>
+              <Text style={styles.optLabel}>{t('product.quantity')}</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
                 <View style={styles.stepper}>
                   <Pressable disabled={qty <= 1} onPress={() => setQty((q) => Math.max(1, q - 1))} style={[styles.stepBtn, qty <= 1 && { opacity: 0.4 }]}>
@@ -286,7 +289,7 @@ export default function ProductDetail() {
                     <Ionicons name="add" size={20} color="#fff" />
                   </Pressable>
                 </View>
-                <Text style={{ color: '#9ca3af', fontSize: 16 }}>Total: <Text style={{ color: '#fff', fontSize: 24, fontWeight: '700' }}>  {dt(product.price * qty)}</Text></Text>
+                <Text style={{ color: '#9ca3af', fontSize: 16 }}>{t('pd.total')} <Text style={{ color: '#fff', fontSize: 24, fontWeight: '700' }}>  {dt(product.price * qty)}</Text></Text>
               </View>
             </View>
 
@@ -296,7 +299,7 @@ export default function ProductDetail() {
                 <LinearGradient colors={btnColors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.addBtn}>
                   <Ionicons name={added ? 'checkmark' : stock === 0 ? 'cube-outline' : 'cart-outline'} size={26} color="#fff" />
                   <Text style={styles.addText} numberOfLines={1}>
-                    {added ? 'Ajouté au panier !' : stock === 0 ? 'Rupture de stock' : `Ajouter au panier (${qty})`}
+                    {added ? t('pd.addedToCart') : stock === 0 ? t('shop.outOfStock') : t('pd.addWithQty', { qty })}
                   </Text>
                 </LinearGradient>
               </Pressable>
@@ -305,11 +308,11 @@ export default function ProductDetail() {
               </Pressable>
             </View>
             {wishMsg ? <View style={{ marginTop: 12 }}><ErrorBox message={wishMsg} /></View> : null}
-            {added && <Button title="Voir le panier" variant="outline" onPress={() => router.push('/cart')} style={{ marginTop: 12 }} />}
+            {added && <Button title={t('pd.viewCart')} variant="outline" onPress={() => router.push('/cart')} style={{ marginTop: 12 }} />}
 
             {product.features?.length > 0 && (
               <View style={styles.section}>
-                <Text style={styles.h3}>Caractéristiques</Text>
+                <Text style={styles.h3}>{t('pd.features')}</Text>
                 {product.features.map((f, i) => (
                   <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 }}>
                     <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#3b82f6' }} />
@@ -320,7 +323,7 @@ export default function ProductDetail() {
             )}
 
             <View style={styles.section}>
-              <Text style={styles.h3}>Description</Text>
+              <Text style={styles.h3}>{t('product.description')}</Text>
               <Text style={{ color: '#d1d5db', fontSize: 17, lineHeight: 27, marginTop: 14 }}>{product.description}</Text>
             </View>
           </View>
@@ -329,14 +332,14 @@ export default function ProductDetail() {
           {/* Avis */}
           <View style={[styles.section, { marginTop: 80, paddingTop: 48 }]}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 24, marginBottom: 40 }}>
-              <Text style={{ color: '#fff', fontSize: 30, fontWeight: '700' }}>Avis clients</Text>
+              <Text style={{ color: '#fff', fontSize: 30, fontWeight: '700' }}>{t('pd.customerReviews')}</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                 <Text style={{ color: '#fff', fontSize: 36, fontWeight: '900' }}>{avg.toFixed(1)}</Text>
                 <View>
                   <View style={{ flexDirection: 'row', gap: 4 }}>
                     {[0, 1, 2, 3, 4].map((i) => <Ionicons key={i} name="star" size={16} color={i < Math.floor(avg) ? '#eab308' : '#374151'} />)}
                   </View>
-                  <Text style={{ color: '#9ca3af', fontSize: 14 }}>{reviewsCount} avis</Text>
+                  <Text style={{ color: '#9ca3af', fontSize: 14 }}>{t('pd.reviewsCount', { count: reviewsCount })}</Text>
                 </View>
               </View>
             </View>
@@ -361,7 +364,7 @@ export default function ProductDetail() {
 
             {user && (
               <View style={styles.reviewForm}>
-                <Text style={{ color: '#fff', fontWeight: '700', marginBottom: 16 }}>Laisser un avis</Text>
+                <Text style={{ color: '#fff', fontWeight: '700', marginBottom: 16 }}>{t('pd.leaveReview')}</Text>
                 <View style={{ flexDirection: 'row', gap: 8, marginBottom: 16 }}>
                   {[1, 2, 3, 4, 5].map((r) => (
                     <Pressable key={r} onPress={() => setReviewForm((f) => ({ ...f, rating: r }))}>
@@ -372,7 +375,7 @@ export default function ProductDetail() {
                 <TextInput
                   value={reviewForm.comment}
                   onChangeText={(v) => setReviewForm((f) => ({ ...f, comment: v }))}
-                  placeholder="Partagez votre expérience avec ce produit..."
+                  placeholder={t('pd.reviewPh')}
                   placeholderTextColor="#6b7280"
                   multiline
                   numberOfLines={3}
@@ -381,7 +384,7 @@ export default function ProductDetail() {
                 {reviewError ? <Text style={{ color: '#f87171', fontSize: 14, marginBottom: 16 }}>{reviewError}</Text> : null}
                 <Pressable onPress={handleSubmitReview} disabled={submittingReview} style={{ alignSelf: 'flex-start', opacity: submittingReview ? 0.5 : 1 }}>
                   <LinearGradient colors={['#2563eb', '#9333ea']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 24, paddingVertical: 13, borderRadius: 12 }}>
-                    <Text style={{ color: '#fff', fontWeight: '500' }}>{submittingReview ? 'Envoi...' : 'Publier mon avis'}</Text>
+                    <Text style={{ color: '#fff', fontWeight: '500' }}>{submittingReview ? t('pd.sending') : t('pd.publish')}</Text>
                   </LinearGradient>
                 </Pressable>
               </View>
@@ -393,11 +396,11 @@ export default function ProductDetail() {
                   <View key={r._id} style={styles.review}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                        <Text style={{ color: '#fff', fontWeight: '700' }}>{r.user?.firstName || 'Client'} {r.user?.lastName?.charAt(0) || ''}.</Text>
+                        <Text style={{ color: '#fff', fontWeight: '700' }}>{r.user?.firstName || t('pd.client')} {r.user?.lastName?.charAt(0) || ''}.</Text>
                         {r.isVerifiedPurchase && (
                           <View style={styles.verified}>
                             <Ionicons name="checkmark-circle-outline" size={12} color="#4ade80" />
-                            <Text style={{ color: '#4ade80', fontSize: 12 }}>Achat vérifié</Text>
+                            <Text style={{ color: '#4ade80', fontSize: 12 }}>{t('pd.verifiedPurchase')}</Text>
                           </View>
                         )}
                       </View>
@@ -408,26 +411,26 @@ export default function ProductDetail() {
                     <Text style={{ color: '#d1d5db', marginBottom: 12 }}>{r.comment}</Text>
                     <Pressable onPress={() => handleReport(r._id)} disabled={!!reported[r._id]} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                       <Ionicons name="flag-outline" size={12} color="#6b7280" />
-                      <Text style={{ color: '#6b7280', fontSize: 12 }}>{reported[r._id] ? 'Signalé' : 'Signaler'}</Text>
+                      <Text style={{ color: '#6b7280', fontSize: 12 }}>{reported[r._id] ? t('pd.reported') : t('pd.report')}</Text>
                     </Pressable>
                   </View>
                 ))}
               </View>
             ) : (
-              <Text style={{ color: '#6b7280' }}>Aucun avis pour le moment. Soyez le premier à donner votre avis !</Text>
+              <Text style={{ color: '#6b7280' }}>{t('pd.noReviews')}</Text>
             )}
           </View>
 
           {/* Produits similaires */}
           {related.length > 0 && (
             <View style={[styles.section, { marginTop: 80, paddingTop: 48 }]} onLayout={onGridLayout}>
-              <Text style={{ color: '#fff', fontSize: 30, fontWeight: '700', marginBottom: 32 }}>Produits similaires</Text>
+              <Text style={{ color: '#fff', fontSize: 30, fontWeight: '700', marginBottom: 32 }}>{t('pd.similar')}</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 24 }}>
                 {related.map((p) => (
                   <Pressable key={p._id || p.id} style={[styles.rel, { width: cellWidth(gridW, isWide ? 4 : 2, 24) }]} onPress={() => router.push(`/product/${p._id || p.id}`)}>
                     <Image source={{ uri: productImage(p) }} style={{ width: '100%', height: 192 }} contentFit="cover" />
                     <View style={{ padding: 16 }}>
-                      <Text style={{ color: '#c084fc', fontSize: 14, marginBottom: 4 }}>{p.category}</Text>
+                      <Text style={{ color: '#c084fc', fontSize: 14, marginBottom: 4 }}>{dataLabel(t, p.category)}</Text>
                       <Text style={{ color: '#fff', fontWeight: '500', marginBottom: 8 }} numberOfLines={1}>{p.name}</Text>
                       <Text style={{ color: '#fff', fontWeight: '700', fontSize: 20 }}>{dt(p.price)}</Text>
                     </View>
@@ -439,7 +442,7 @@ export default function ProductDetail() {
         </Container>
 
         <Container>
-          <View style={[styles.section, { marginTop: 24, paddingTop: 48 }]}><RecommendedProducts title="Complétez votre équipement" exclude={[String(product._id || id)]} noBorder /></View>
+          <View style={[styles.section, { marginTop: 24, paddingTop: 48 }]}><RecommendedProducts title={t('pd.completeGear')} exclude={[String(product._id || id)]} noBorder /></View>
           <View style={{ height: 24 }} />
           <RecentlyViewed exclude={String(product._id || id)} refreshKey={id} />
         </Container>
@@ -450,11 +453,11 @@ export default function ProductDetail() {
         <Pressable style={styles.overlay} onPress={() => setShowGuide(false)}>
           <Pressable style={styles.guide} onPress={() => {}}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              <Text style={{ color: '#fff', fontSize: 20, fontWeight: '700' }}>Guide des tailles</Text>
+              <Text style={{ color: '#fff', fontSize: 20, fontWeight: '700' }}>{t('pd.sizeGuide')}</Text>
               <Pressable onPress={() => setShowGuide(false)} hitSlop={10}><Ionicons name="close" size={24} color="#fff" /></Pressable>
             </View>
             <View style={styles.gRow}>
-              {['Taille', 'Poitrine', 'Taille (cm)'].map((h) => <Text key={h} style={[styles.gCell, { color: '#9ca3af', fontWeight: '600' }]}>{h}</Text>)}
+              {[t('pd.gSize'), t('pd.gChest'), t('pd.gWaist')].map((h) => <Text key={h} style={[styles.gCell, { color: '#9ca3af', fontWeight: '600' }]}>{h}</Text>)}
             </View>
             {SIZE_GUIDE.map((r) => (
               <View key={r.size} style={styles.gRow}>

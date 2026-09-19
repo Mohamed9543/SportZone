@@ -1,4 +1,5 @@
 import axios from 'axios';
+import i18n from './i18n';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import { KEYS, getItem, removeItems } from './storage';
@@ -49,9 +50,9 @@ export const resolveImageUrl = (url) => {
   return url.startsWith('/') ? `${API_BASE_URL}${url}` : url;
 };
 
-export const errorMessage = (error, fallback = 'Une erreur est survenue') => {
+export const errorMessage = (error, fallback = i18n.t('err.generic')) => {
   if (error?.message === 'Network Error' || error?.code === 'ECONNABORTED') {
-    return 'Serveur injoignable. Vérifiez que le backend tourne et que le téléphone est sur le même Wi-Fi.';
+    return i18n.t('err.unreachable');
   }
   return error?.response?.data?.message || error?.response?.data?.error || fallback;
 };

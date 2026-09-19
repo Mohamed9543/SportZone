@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Link, useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { authErrorMessage, forgotPassword } from '../lib/authApi';
 import { resetFlow } from '../lib/resetFlow';
 import { validateEmail } from '../lib/validation';
 import { AuthButton, AuthError, AuthInput, AuthScreen } from '../components/AuthCard';
 
 export default function ForgotPassword() {
+  const { t } = useTranslation();
   const router = useRouter();
   const [email, setEmail] = useState(resetFlow.get().email);
   const [loading, setLoading] = useState(false);
@@ -35,15 +37,15 @@ export default function ForgotPassword() {
   };
 
   return (
-    <AuthScreen subtitle="Mot de passe oublié">
+    <AuthScreen subtitle={t('auth.forgotSubtitle')}>
       <Text style={{ color: '#94a3b8', fontSize: 14, marginBottom: 20, lineHeight: 20 }}>
-        Saisissez l'adresse email de votre compte. Nous vous enverrons un code de vérification à 6 chiffres.
+        {t('auth.forgotText')}
       </Text>
       <AuthError message={error} />
-      <AuthInput value={email} onChangeText={setEmail} placeholder="Email" keyboardType="email-address" autoComplete="email" editable={!loading} onSubmitEditing={submit} />
-      <AuthButton title="Envoyer le code" loading={loading} onPress={submit} />
+      <AuthInput value={email} onChangeText={setEmail} placeholder={t('auth.emailPh')} keyboardType="email-address" autoComplete="email" editable={!loading} onSubmitEditing={submit} />
+      <AuthButton title={t('auth.sendCode')} loading={loading} onPress={submit} />
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 32 }}>
-        <Link href="/login" replace style={{ color: '#3b82f6', fontWeight: '600', fontSize: 14 }}>← Retour à la connexion</Link>
+        <Link href="/login" replace style={{ color: '#3b82f6', fontWeight: '600', fontSize: 14 }}>{t('auth.backToLogin')}</Link>
       </View>
     </AuthScreen>
   );

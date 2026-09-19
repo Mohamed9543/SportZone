@@ -3,27 +3,28 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { useShop } from '../context/ShopContext';
 import Footer from '../components/Footer';
 import { errorMessage } from '../lib/api';
 import { createOrder, fetchAddresses, fetchStores } from '../lib/services';
 
-const STEPS = ['Adresse', 'Livraison', 'Paiement', 'Confirmation'];
+const STEPS = ['ck.stepAddress', 'ck.stepShipping', 'ck.stepPayment', 'ck.stepConfirm'];
 const SHIPPING_RATES = { standard: 10, express: 25, pickup: 0 };
 const TAX_RATE = 0.19;
 const FREE_SHIPPING_THRESHOLD = 100;
 
 const SHIPPING_METHODS = [
-  { id: 'standard', title: 'Livraison standard', description: '24-48h à Tunis, 3-5 jours ailleurs', price: 10, icon: 'car-outline', colors: ['#3b82f6', '#0891b2'] },
-  { id: 'express', title: 'Livraison express', description: 'Sous 24h, partout en Tunisie', price: 25, icon: 'flash-outline', colors: ['#f97316', '#dc2626'] },
-  { id: 'pickup', title: 'Retrait en magasin (Click & Collect)', description: 'Gratuit, disponible sous 2h', price: 0, icon: 'storefront-outline', colors: ['#22c55e', '#0d9488'] },
+  { id: 'standard', title: 'ck.shipStandard', description: 'ck.shipStandardD', price: 10, icon: 'car-outline', colors: ['#3b82f6', '#0891b2'] },
+  { id: 'express', title: 'ck.shipExpress', description: 'ck.shipExpressD', price: 25, icon: 'flash-outline', colors: ['#f97316', '#dc2626'] },
+  { id: 'pickup', title: 'ck.shipPickup', description: 'ck.shipPickupD', price: 0, icon: 'storefront-outline', colors: ['#22c55e', '#0d9488'] },
 ];
 const PAYMENT_METHODS = [
-  { id: 'card', title: 'Carte Bancaire', description: 'Paiement sécurisé par carte Visa/Mastercard', icon: 'card-outline', colors: ['#3b82f6', '#9333ea'] },
-  { id: 'cash', title: 'Paiement à la Livraison', description: 'Payez en espèces lorsque vous recevez votre colis', icon: 'car-outline', colors: ['#22c55e', '#0d9488'] },
+  { id: 'card', title: 'ck.payCard', description: 'ck.payCardD', icon: 'card-outline', colors: ['#3b82f6', '#9333ea'] },
+  { id: 'cash', title: 'ck.payCash', description: 'ck.payCashD', icon: 'car-outline', colors: ['#22c55e', '#0d9488'] },
 ];
-const SHIPPING_LABELS = { standard: 'Livraison standard', express: 'Livraison express', pickup: 'Retrait en magasin' };
-const PAYMENT_LABELS = { card: 'Carte bancaire', cash: 'Paiement à la livraison' };
+const SHIPPING_LABELS = { standard: 'ck.shipStandard', express: 'ck.shipExpress', pickup: 'ck.shipPickupShort' };
+const PAYMENT_LABELS = { card: 'ck.payCardShort', cash: 'ck.payCashShort' };
 
 const dt = (n) => `${Number(n || 0).toLocaleString('en-US')} DT`;
 
@@ -84,6 +85,7 @@ const Line = ({ left, right, color = '#d1d5db', bold, small, top }) => (
 );
 
 export default function Checkout() {
+  const { t } = useTranslation();
   const router = useRouter();
   const params = useLocalSearchParams();
   const { cart, clearCart, cartTotal, user } = useShop();
@@ -142,24 +144,24 @@ export default function Checkout() {
 
   const validateForm = () => {
     const e = {};
-    if (!formData.firstName.trim()) e.firstName = 'Le prénom est requis';
-    if (!formData.lastName.trim()) e.lastName = 'Le nom est requis';
-    if (!formData.email.trim()) e.email = "L'email est requis";
-    else if (!/\S+@\S+\.\S+/.test(formData.email)) e.email = 'Email invalide';
-    if (!formData.phone.trim()) e.phone = 'Le téléphone est requis';
-    if (!formData.address.trim()) e.address = "L'adresse est requise";
-    if (!formData.city.trim()) e.city = 'La ville est requise';
-    if (!formData.zipCode.trim()) e.zipCode = 'Le code postal est requis';
+    if (!formData.firstName.trim()) e.firstName = t('ck.firstNameReq');
+    if (!formData.lastName.trim()) e.lastName = t('ck.lastNameReq');
+    if (!formData.email.trim()) e.email = t('ck.emailReq');
+    else if (!/\S+@\S+\.\S+/.test(formData.email)) e.email = t('ck.emailInvalid');
+    if (!formData.phone.trim()) e.phone = t('ck.phoneReq');
+    if (!formData.address.trim()) e.address = t('ck.addressReq');
+    if (!formData.city.trim()) e.city = t('ck.cityReq');
+    if (!formData.zipCode.trim()) e.zipCode = t('ck.zipReq');
     setErrors(e);
     return Object.keys(e).length === 0;
   };
 
   const validateCard = () => {
     const e = {};
-    if (card.cardNumber.replace(/\s/g, '').length !== 16) e.cardNumber = 'Numéro de carte invalide (16 chiffres requis)';
-    if (!card.cardHolder.trim()) e.cardHolder = 'Le nom est requis';
-    if (!card.expiryDate.trim() || !card.expiryDate.includes('/')) e.expiryDate = "Date d'expiration invalide (MM/AA)";
-    if (card.cvv.length !== 3) e.cvv = 'CVV invalide (3 chiffres requis)';
+    if (card.cardNumber.replace(/\s/g, '').length !== 16) e.cardNumber = t('ck.cardNumberInvalid');
+    if (!card.cardHolder.trim()) e.cardHolder = t('ck.holderReq');
+    if (!card.expiryDate.trim() || !card.expiryDate.includes('/')) e.expiryDate = t('ck.expiryInvalid');
+    if (card.cvv.length !== 3) e.cvv = t('ck.cvvInvalid');
     setCardErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -189,7 +191,7 @@ export default function Checkout() {
       clearCart();
       router.replace(`/tracking/${order._id}`);
     } catch (e) {
-      setSubmitError(errorMessage(e, 'Erreur lors de la création de la commande'));
+      setSubmitError(errorMessage(e, t('ck.orderError')));
     } finally {
       setIsSubmitting(false);
     }
@@ -199,11 +201,11 @@ export default function Checkout() {
     return (
       <View style={{ flex: 1, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
         <Text style={{ fontSize: 60, marginBottom: 24 }}>🛒</Text>
-        <Text style={{ color: '#fff', fontSize: 24, fontWeight: '700', marginBottom: 16 }}>Panier vide</Text>
-        <Text style={{ color: '#9ca3af', marginBottom: 32, textAlign: 'center' }}>Votre panier est vide. Ajoutez des produits depuis la boutique.</Text>
+        <Text style={{ color: '#fff', fontSize: 24, fontWeight: '700', marginBottom: 16 }}>{t('cart.emptyTitle')}</Text>
+        <Text style={{ color: '#9ca3af', marginBottom: 32, textAlign: 'center' }}>{t('cart.emptyText')}</Text>
         <Pressable onPress={() => router.replace('/shop')}>
           <LinearGradient colors={['#3b82f6', '#9333ea']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 32, paddingVertical: 16, borderRadius: 12 }}>
-            <Text style={{ color: '#fff', fontWeight: '600', fontSize: 16 }}>Explorer la boutique</Text>
+            <Text style={{ color: '#fff', fontWeight: '600', fontSize: 16 }}>{t('cart.explore')}</Text>
           </LinearGradient>
         </Pressable>
       </View>
@@ -226,7 +228,7 @@ export default function Checkout() {
                   <View style={[styles.stepDot, reached && { backgroundColor: '#3b82f6', borderColor: '#3b82f6' }]}>
                     <Text style={{ color: reached ? '#fff' : '#9ca3af', fontWeight: '600' }}>{s < step ? '✓' : s}</Text>
                   </View>
-                  <Text style={{ color: '#9ca3af', fontSize: 14, marginTop: 8 }}>{label}</Text>
+                  <Text style={{ color: '#9ca3af', fontSize: 14, marginTop: 8 }}>{t(label)}</Text>
                 </View>
               );
             })}
@@ -235,15 +237,15 @@ export default function Checkout() {
 
         <View style={styles.wrap}>
           {step === 1 && (
-            <Card title="Vos Coordonnées" subtitle="Remplissez vos informations pour la livraison">
+            <Card title={t('ck.detailsTitle')} subtitle={t('ck.detailsSub')}>
               {savedAddresses.length > 0 && (
                 <View style={{ marginBottom: 24 }}>
-                  <Text style={{ color: '#9ca3af', fontSize: 14, fontWeight: '600', marginBottom: 12 }}>Adresses enregistrées</Text>
+                  <Text style={{ color: '#9ca3af', fontSize: 14, fontWeight: '600', marginBottom: 12 }}>{t('ck.savedAddresses')}</Text>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
                     {savedAddresses.map((a) => (
                       <Pressable key={a._id} onPress={() => applyAddress(a)} style={styles.addr}>
                         <Text style={{ color: '#fff', fontWeight: '500', fontSize: 14 }}>
-                          {a.label} {a.isDefault ? <Text style={{ color: '#60a5fa', fontSize: 12 }}>(principale)</Text> : null}
+                          {a.label} {a.isDefault ? <Text style={{ color: '#60a5fa', fontSize: 12 }}>{t('acc.primary')}</Text> : null}
                         </Text>
                         <Text style={{ color: '#9ca3af', fontSize: 12, marginTop: 4 }}>{a.street}, {a.city}</Text>
                       </Pressable>
@@ -253,37 +255,37 @@ export default function Checkout() {
               )}
 
               <View style={styles.cartBox}>
-                <Text style={{ color: '#4ade80', fontWeight: '600', marginBottom: 8 }}>Votre panier ({cart.length} article{cart.length > 1 ? 's' : ''})</Text>
+                <Text style={{ color: '#4ade80', fontWeight: '600', marginBottom: 8 }}>{t('ck.yourCart', { count: cart.length })}</Text>
                 <View style={{ gap: 8 }}>
                   {cart.map((item) => (
                     <Line key={`${item.id}_${item.size || ''}_${item.color || ''}`} left={`${item.name} × ${item.quantity}`} right={dt(item.price * item.quantity)} />
                   ))}
                 </View>
                 <View style={{ paddingTop: 16, marginTop: 16, borderTopWidth: 1, borderTopColor: '#166534' }}>
-                  <Line left="Total" right={dt(cartTotal)} color="#fff" bold />
+                  <Line left={t('cart.total')} right={dt(cartTotal)} color="#fff" bold />
                 </View>
               </View>
 
               <View style={{ flexDirection: 'row', gap: 24, flexWrap: 'wrap' }}>
-                <Field style={{ flex: 1, minWidth: 220 }} label="Prénom" value={formData.firstName} onChangeText={set('firstName')} placeholder="Votre prénom" error={errors.firstName} />
-                <Field style={{ flex: 1, minWidth: 220 }} label="Nom" value={formData.lastName} onChangeText={set('lastName')} placeholder="Votre nom" error={errors.lastName} />
+                <Field style={{ flex: 1, minWidth: 220 }} label={t('ck.firstName')} value={formData.firstName} onChangeText={set('firstName')} placeholder={t('ck.firstNamePh')} error={errors.firstName} />
+                <Field style={{ flex: 1, minWidth: 220 }} label={t('ck.lastName')} value={formData.lastName} onChangeText={set('lastName')} placeholder={t('ck.lastNamePh')} error={errors.lastName} />
               </View>
               <View style={{ flexDirection: 'row', gap: 24, flexWrap: 'wrap' }}>
-                <Field style={{ flex: 1, minWidth: 220 }} label="Email" value={formData.email} onChangeText={set('email')} placeholder="votre@email.com" keyboardType="email-address" autoCapitalize="none" error={errors.email} />
-                <Field style={{ flex: 1, minWidth: 220 }} label="Téléphone" value={formData.phone} onChangeText={set('phone')} placeholder="+216 XX XXX XXX" keyboardType="phone-pad" error={errors.phone} />
+                <Field style={{ flex: 1, minWidth: 220 }} label={t('contact.email')} value={formData.email} onChangeText={set('email')} placeholder={t('ck.emailPh')} keyboardType="email-address" autoCapitalize="none" error={errors.email} />
+                <Field style={{ flex: 1, minWidth: 220 }} label={t('contact.phone')} value={formData.phone} onChangeText={set('phone')} placeholder="+216 XX XXX XXX" keyboardType="phone-pad" error={errors.phone} />
               </View>
-              <Field label="Adresse" value={formData.address} onChangeText={set('address')} placeholder="Votre adresse complète" multiline error={errors.address} />
+              <Field label={t('contact.address')} value={formData.address} onChangeText={set('address')} placeholder={t('ck.addressPh')} multiline error={errors.address} />
               <View style={{ flexDirection: 'row', gap: 24, flexWrap: 'wrap' }}>
-                <Field style={{ flex: 1, minWidth: 220 }} label="Ville" value={formData.city} onChangeText={set('city')} placeholder="Votre ville" error={errors.city} />
-                <Field style={{ flex: 1, minWidth: 220 }} label="Code Postal" value={formData.zipCode} onChangeText={set('zipCode')} placeholder="XXXX" keyboardType="number-pad" error={errors.zipCode} />
+                <Field style={{ flex: 1, minWidth: 220 }} label={t('acc.city')} value={formData.city} onChangeText={set('city')} placeholder={t('ck.cityPh')} error={errors.city} />
+                <Field style={{ flex: 1, minWidth: 220 }} label={t('ck.zip')} value={formData.zipCode} onChangeText={set('zipCode')} placeholder="XXXX" keyboardType="number-pad" error={errors.zipCode} />
               </View>
 
-              <BtnRow back="← Retour au Panier" nextLabel="Continuer vers Livraison →" onBack={() => router.navigate('/cart')} onNext={() => validateForm() && setStep(2)} />
+              <BtnRow back={t('ck.backCart')} nextLabel={t('ck.toShipping')} onBack={() => router.navigate('/cart')} onNext={() => validateForm() && setStep(2)} />
             </Card>
           )}
 
           {step === 2 && (
-            <Card title="Mode de livraison" subtitle="Choisissez comment vous souhaitez recevoir votre commande">
+            <Card title={t('ck.shipTitle')} subtitle={t('ck.shipSub')}>
               <View style={{ gap: 16, marginBottom: 32 }}>
                 {SHIPPING_METHODS.map((m) => {
                   const active = shippingMethod === m.id;
@@ -294,20 +296,20 @@ export default function Checkout() {
                           <Ionicons name={m.icon} size={24} color="#fff" />
                         </LinearGradient>
                         <View style={{ flex: 1 }}>
-                          <Text style={{ color: '#fff', fontWeight: '700', fontSize: 18 }}>{m.title}</Text>
-                          <Text style={{ color: '#9ca3af', fontSize: 14 }}>{m.description}</Text>
+                          <Text style={{ color: '#fff', fontWeight: '700', fontSize: 18 }}>{t(m.title)}</Text>
+                          <Text style={{ color: '#9ca3af', fontSize: 14 }}>{t(m.description)}</Text>
                         </View>
                         <Text style={{ color: '#fff', fontWeight: '700' }}>
-                          {m.id === 'standard' && freeShip ? 'Gratuite' : m.price === 0 ? 'Gratuit' : `${m.price} DT`}
+                          {m.id === 'standard' && freeShip ? t('ck.free') : m.price === 0 ? t('ck.freeM') : `${m.price} DT`}
                         </Text>
                       </View>
 
                       {m.id === 'pickup' && active && (
                         <View style={{ marginTop: 16, paddingTop: 16, borderTopWidth: 1, borderTopColor: '#374151', gap: 8 }}>
                           {storesLoading ? (
-                            <Text style={{ color: '#9ca3af', fontSize: 14 }}>Chargement des magasins...</Text>
+                            <Text style={{ color: '#9ca3af', fontSize: 14 }}>{t('ck.storesLoading')}</Text>
                           ) : stores.length === 0 ? (
-                            <Text style={{ color: '#facc15', fontSize: 14 }}>Aucun magasin disponible pour le retrait actuellement.</Text>
+                            <Text style={{ color: '#facc15', fontSize: 14 }}>{t('ck.noStores')}</Text>
                           ) : stores.map((store) => {
                             const sel = pickupStore === store._id;
                             return (
@@ -332,11 +334,11 @@ export default function Checkout() {
               </View>
               {shipError ? <Text style={[styles.error, { marginBottom: 16 }]}>{shipError}</Text> : null}
               <BtnRow
-                back="← Retour"
-                nextLabel="Continuer vers Paiement →"
+                back={t('ck.back')}
+                nextLabel={t('ck.toPayment')}
                 onBack={() => setStep(1)}
                 onNext={() => {
-                  if (shippingMethod === 'pickup' && !pickupStore) return setShipError('Veuillez choisir un magasin pour le retrait');
+                  if (shippingMethod === 'pickup' && !pickupStore) return setShipError(t('ck.pickStore'));
                   setStep(3);
                 }}
               />
@@ -344,14 +346,14 @@ export default function Checkout() {
           )}
 
           {step === 3 && cardStage && (
-            <Card title="Paiement Sécurisé" subtitle="Saisissez vos informations de carte bancaire">
+            <Card title={t('ck.secureTitle')} subtitle={t('ck.cardSub')}>
               <Field
-                label="Numéro de carte" value={card.cardNumber} placeholder="1234 5678 9012 3456" keyboardType="number-pad" maxLength={19}
+                label={t('ck.cardNumber')} value={card.cardNumber} placeholder="1234 5678 9012 3456" keyboardType="number-pad" maxLength={19}
                 onChangeText={(v) => setCard((c) => ({ ...c, cardNumber: v.replace(/\D/g, '').replace(/(\d{4})/g, '$1 ').trim() }))} error={cardErrors.cardNumber}
               />
-              <Field label="Titulaire de la carte" value={card.cardHolder} placeholder="JOHN DOE" autoCapitalize="characters" onChangeText={(v) => setCard((c) => ({ ...c, cardHolder: v }))} error={cardErrors.cardHolder} />
+              <Field label={t('ck.cardHolder')} value={card.cardHolder} placeholder="JOHN DOE" autoCapitalize="characters" onChangeText={(v) => setCard((c) => ({ ...c, cardHolder: v }))} error={cardErrors.cardHolder} />
               <View style={{ flexDirection: 'row', gap: 24 }}>
-                <Field style={{ flex: 1 }} label="Date d'expiration" value={card.expiryDate} placeholder="MM/AA" maxLength={5} keyboardType="number-pad"
+                <Field style={{ flex: 1 }} label={t('ck.expiry')} value={card.expiryDate} placeholder={t('ck.expiryPh')} maxLength={5} keyboardType="number-pad"
                   onChangeText={(v) => setCard((c) => ({ ...c, expiryDate: v.replace(/[^\d/]/g, '').replace(/^(\d{2})(\d)/, '$1/$2') }))} error={cardErrors.expiryDate} />
                 <Field style={{ flex: 1 }} label="CVV" value={card.cvv} placeholder="123" maxLength={3} keyboardType="number-pad" secureTextEntry
                   onChangeText={(v) => setCard((c) => ({ ...c, cvv: v.replace(/\D/g, '') }))} error={cardErrors.cvv} />
@@ -359,13 +361,13 @@ export default function Checkout() {
               <View style={styles.secure}>
                 <Ionicons name="lock-closed-outline" size={20} color="#60a5fa" />
                 <View>
-                  <Text style={{ color: '#93c5fd', fontWeight: '500', fontSize: 14 }}>Paiement 100% sécurisé</Text>
-                  <Text style={{ color: '#9ca3af', fontSize: 12 }}>Vos données sont chiffrées et protégées</Text>
+                  <Text style={{ color: '#93c5fd', fontWeight: '500', fontSize: 14 }}>{t('ck.secure100')}</Text>
+                  <Text style={{ color: '#9ca3af', fontSize: 12 }}>{t('ck.encrypted')}</Text>
                 </View>
               </View>
               <BtnRow
-                back="← Retour"
-                nextLabel="Payer Maintenant →"
+                back={t('ck.back')}
+                nextLabel={t('ck.payNow')}
                 onBack={() => setCardStage(false)}
                 onNext={() => { if (validateCard()) { setCardData(card); setPaymentMethod('card'); setCardStage(false); setStep(4); } }}
               />
@@ -373,7 +375,7 @@ export default function Checkout() {
           )}
 
           {step === 3 && !cardStage && (
-            <Card title="Méthode de Paiement" subtitle="Choisissez comment vous souhaitez payer">
+            <Card title={t('ck.methodTitle')} subtitle={t('ck.methodSub')}>
               <View style={{ gap: 16, marginBottom: 32 }}>
                 {PAYMENT_METHODS.map((m) => {
                   const active = paymentMethod === m.id;
@@ -384,8 +386,8 @@ export default function Checkout() {
                           <Ionicons name={m.icon} size={24} color="#fff" />
                         </LinearGradient>
                         <View style={{ flex: 1 }}>
-                          <Text style={{ color: '#fff', fontWeight: '700', fontSize: 18 }}>{m.title}</Text>
-                          <Text style={{ color: '#9ca3af', fontSize: 14 }}>{m.description}</Text>
+                          <Text style={{ color: '#fff', fontWeight: '700', fontSize: 18 }}>{t(m.title)}</Text>
+                          <Text style={{ color: '#9ca3af', fontSize: 14 }}>{t(m.description)}</Text>
                         </View>
                         <View style={[styles.radio, active && { borderColor: '#3b82f6', backgroundColor: '#3b82f6' }]}>
                           {active && <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#fff' }} />}
@@ -399,14 +401,14 @@ export default function Checkout() {
               <View style={styles.secureBox}>
                 <View style={styles.secureIcon}><Ionicons name="shield-outline" size={24} color="#60a5fa" /></View>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ color: '#60a5fa', fontWeight: '600', marginBottom: 4 }}>Paiement Sécurisé</Text>
-                  <Text style={{ color: '#9ca3af', fontSize: 14 }}>Vos informations de paiement sont cryptées et protégées</Text>
+                  <Text style={{ color: '#60a5fa', fontWeight: '600', marginBottom: 4 }}>{t('ck.secureTitle')}</Text>
+                  <Text style={{ color: '#9ca3af', fontSize: 14 }}>{t('ck.encryptedInfo')}</Text>
                 </View>
               </View>
 
               <BtnRow
-                back="← Retour aux Informations"
-                nextLabel={isSubmitting ? 'Traitement...' : paymentMethod === 'card' ? 'Payer maintenant →' : 'Confirmer la commande →'}
+                back={t('ck.backInfo')}
+                nextLabel={isSubmitting ? t('ck.processing') : paymentMethod === 'card' ? t('ck.payNowLower') : t('ck.confirmArrow')}
                 onBack={() => setStep(2)}
                 disabled={!paymentMethod}
                 loading={isSubmitting}
@@ -416,18 +418,18 @@ export default function Checkout() {
           )}
 
           {step === 4 && (
-            <Card title="Confirmation de commande" subtitle="Vérifiez les détails avant de valider">
+            <Card title={t('ck.confirmTitle')} subtitle={t('ck.confirmSub')}>
               <View style={{ gap: 24, marginBottom: 32 }}>
-                <Summary label="Livraison">
+                <Summary label={t('ck.delivery')}>
                   <Text style={{ color: '#fff', fontWeight: '500' }}>{formData.firstName} {formData.lastName}</Text>
                   <Text style={{ color: '#9ca3af', fontSize: 14 }}>{formData.address}, {formData.city} {formData.zipCode}</Text>
                   <Text style={{ color: '#9ca3af', fontSize: 14 }}>{formData.phone} · {formData.email}</Text>
-                  <Text style={{ color: '#60a5fa', fontSize: 14, marginTop: 8 }}>{SHIPPING_LABELS[shippingMethod]}</Text>
+                  <Text style={{ color: '#60a5fa', fontSize: 14, marginTop: 8 }}>{t(SHIPPING_LABELS[shippingMethod])}</Text>
                 </Summary>
-                <Summary label="Paiement">
-                  <Text style={{ color: '#fff', fontWeight: '500' }}>{PAYMENT_LABELS[paymentMethod]}</Text>
+                <Summary label={t('ck.payment')}>
+                  <Text style={{ color: '#fff', fontWeight: '500' }}>{t(PAYMENT_LABELS[paymentMethod])}</Text>
                 </Summary>
-                <Summary label={`Articles (${cart.length})`}>
+                <Summary label={t('ck.items', { count: cart.length })}>
                   <View style={{ gap: 8 }}>
                     {cart.map((item) => (
                       <Line key={`${item.id}_${item.size || ''}_${item.color || ''}`} small left={`${item.name}${item.size ? ` (${item.size})` : ''} × ${item.quantity}`} right={dt(item.price * item.quantity)} />
@@ -435,15 +437,15 @@ export default function Checkout() {
                   </View>
                 </Summary>
                 <Summary style={{ gap: 8 }}>
-                  <Line left="Sous-total" right={dt(totals.subtotal)} />
-                  {totals.discount > 0 && <Line left="Réduction" right={`-${dt(totals.discount)}`} color="#4ade80" />}
-                  <Line left="Livraison" right={totals.shipping === 0 ? 'Gratuite' : `${totals.shipping} DT`} />
-                  <Line left="TVA (19%)" right={`${totals.tax.toFixed(2)} DT`} />
-                  <Line left="Total" right={`${totals.total.toFixed(2)} DT`} color="#fff" bold top />
+                  <Line left={t('cart.subtotal')} right={dt(totals.subtotal)} />
+                  {totals.discount > 0 && <Line left={t('cart.discount')} right={`-${dt(totals.discount)}`} color="#4ade80" />}
+                  <Line left={t('cart.shipping')} right={totals.shipping === 0 ? t('ck.free') : `${totals.shipping} DT`} />
+                  <Line left={t('cart.vat')} right={`${totals.tax.toFixed(2)} DT`} />
+                  <Line left={t('cart.total')} right={`${totals.total.toFixed(2)} DT`} color="#fff" bold top />
                 </Summary>
               </View>
               {submitError ? <Text style={[styles.error, { marginBottom: 16 }]}>{submitError}</Text> : null}
-              <BtnRow back="← Retour" nextLabel={isSubmitting ? 'Validation...' : 'Confirmer la commande'} onBack={() => setStep(3)} onNext={confirmOrder} loading={isSubmitting} green />
+              <BtnRow back={t('ck.back')} nextLabel={isSubmitting ? t('ck.validating') : t('ck.confirmOrder')} onBack={() => setStep(3)} onNext={confirmOrder} loading={isSubmitting} green />
             </Card>
           )}
         </View>

@@ -6,6 +6,7 @@ import Slider from '@react-native-community/slider';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
+import { dataLabel } from '../../lib/labels';
 import { useShop } from '../../context/ShopContext';
 import Footer from '../../components/Footer';
 import { Container, GradientText, cellWidth, useLayout, useMeasuredWidth } from '../../components/Layout';
@@ -42,11 +43,11 @@ const ShopCard = ({ p, width, t, onAdd }) => {
             <Text style={{ color: '#000', fontSize: 12, fontWeight: '700' }}>⭐ {t('shop.popular')}</Text>
           </LinearGradient>
         )}
-        <View style={styles.catTag}><Text style={{ color: '#fff', fontSize: 12, fontWeight: '500' }}>{p.category}</Text></View>
+        <View style={styles.catTag}><Text style={{ color: '#fff', fontSize: 12, fontWeight: '500' }}>{dataLabel(t, p.category)}</Text></View>
       </Pressable>
 
       <View style={{ padding: 20, gap: 12 }}>
-        <Text style={{ color: '#c084fc', fontSize: 12, fontWeight: '500' }}>{p.subcategory}</Text>
+        <Text style={{ color: '#c084fc', fontSize: 12, fontWeight: '500' }}>{dataLabel(t, p.subcategory)}</Text>
         <Text style={styles.name} numberOfLines={1}>{p.name}</Text>
         <Text style={{ color: '#9ca3af', fontSize: 14, minHeight: 20 }} numberOfLines={2}>{p.shortDescription}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>

@@ -8,6 +8,7 @@ import { useShop } from '../context/ShopContext';
 import { fetchProductById, fetchRecommendations } from '../lib/services';
 import { useRecentlyViewed } from '../lib/recent';
 import { productImage } from './ProductCard';
+import { useTranslation } from 'react-i18next';
 import { colors, formatPrice, GRADIENT_BTN } from '../lib/theme';
 import { cellWidth, useLayout, useMeasuredWidth } from './Layout';
 
@@ -19,7 +20,8 @@ const Stars1 = ({ rating }) => (
 );
 
 // « Nos coups de cœur » / « Recommandé pour vous » — cartes compactes (RecommendedProducts du site).
-export const RecommendedProducts = ({ title = 'Recommandé pour vous', exclude = [], limit = 4, noBorder, columns, compact }) => {
+export const RecommendedProducts = ({ title, exclude = [], limit = 4, noBorder, columns, compact }) => {
+  const { t } = useTranslation();
   const router = useRouter();
   const { isWide } = useLayout();
   const [gridW, onGridLayout] = useMeasuredWidth(Math.max(0, Math.min(useLayout().width, 1280) - 48 - 20));
@@ -60,7 +62,7 @@ export const RecommendedProducts = ({ title = 'Recommandé pour vous', exclude =
     <View style={[styles.block, noBorder && { borderTopWidth: 0, marginTop: 0 }, compact && { paddingTop: 0 }]}>
       <View style={styles.head}>
         <Ionicons name="sparkles-outline" size={24} color="#c084fc" />
-        <Text style={styles.h2}>{personalized ? title : 'Nos coups de cœur'}</Text>
+        <Text style={styles.h2}>{personalized ? (title || t('sections.recommended')) : t('sections.favorites')}</Text>
       </View>
       {loading ? (
         <ActivityIndicator color="#a855f7" style={{ paddingVertical: 30 }} />
@@ -91,6 +93,7 @@ export const RecommendedProducts = ({ title = 'Recommandé pour vous', exclude =
 
 // « Vus récemment » — vignettes 128px défilantes.
 export const RecentlyViewed = ({ exclude, refreshKey }) => {
+  const { t } = useTranslation();
   const router = useRouter();
   const ids = useRecentlyViewed(refreshKey).filter((id) => id !== exclude);
   const [products, setProducts] = useState([]);
@@ -115,7 +118,7 @@ export const RecentlyViewed = ({ exclude, refreshKey }) => {
     <View style={styles.block}>
       <View style={styles.head}>
         <Ionicons name="time-outline" size={20} color="#9ca3af" />
-        <Text style={[styles.h2, { fontSize: 20 }]}>Vus récemment</Text>
+        <Text style={[styles.h2, { fontSize: 20 }]}>{t('sections.recent')}</Text>
       </View>
       <FlatList
         horizontal

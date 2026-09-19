@@ -1,4 +1,6 @@
 // Règles de validation côté client. Elles doublent (sans les remplacer) celles du backend, qui restent la référence.
+import i18n from './i18n';
+
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const OTP_LENGTH = 6;
 
@@ -6,17 +8,17 @@ export const OTP_LENGTH = 6;
 export const PASSWORD_MIN = 6;
 
 export const validateEmail = (email) => {
-  if (!email || !email.trim()) return 'Email requis';
-  if (!EMAIL_RE.test(email.trim())) return 'Format email invalide';
+  if (!email || !email.trim()) return i18n.t('val.emailRequired');
+  if (!EMAIL_RE.test(email.trim())) return i18n.t('val.emailInvalid');
   return '';
 };
 
-export const validateOtp = (otp) => (/^\d{6}$/.test(otp) ? '' : 'Saisissez les 6 chiffres du code');
+export const validateOtp = (otp) => (/^\d{6}$/.test(otp) ? '' : i18n.t('val.otp6'));
 
 export const validateNewPassword = (password, confirm) => {
-  if (!password) return 'Mot de passe requis';
-  if (password.length < PASSWORD_MIN) return `Le mot de passe doit contenir au moins ${PASSWORD_MIN} caractères`;
-  if (password !== confirm) return 'Les mots de passe ne correspondent pas';
+  if (!password) return i18n.t('val.passwordRequired');
+  if (password.length < PASSWORD_MIN) return i18n.t('val.passwordMin', { min: PASSWORD_MIN });
+  if (password !== confirm) return i18n.t('val.passwordMismatch');
   return '';
 };
 

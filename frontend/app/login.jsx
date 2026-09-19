@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Link, useLocalSearchParams, useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import api, { errorMessage } from '../lib/api';
 import { googleLogin } from '../lib/authApi';
 import { validateEmail } from '../lib/validation';
@@ -9,6 +10,7 @@ import GoogleButton from '../components/GoogleButton';
 import { AuthButton, AuthDivider, AuthError, AuthInput, AuthNotice, AuthScreen } from '../components/AuthCard';
 
 export default function Login() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { reset } = useLocalSearchParams();
   const { login } = useShop();
@@ -26,15 +28,15 @@ export default function Login() {
   const submit = async () => {
     const emailError = validateEmail(email);
     if (emailError) return setError(emailError);
-    if (!password) return setError('Mot de passe requis');
-    if (password.length < 6) return setError('Le mot de passe doit contenir au moins 6 caractères');
+    if (!password) return setError(t('val.passwordRequired'));
+    if (password.length < 6) return setError(t('val.passwordMin', { min: 6 }));
     setLoading(true);
     setError('');
     try {
       const { data } = await api.post('/auth/login', { email: email.trim(), password });
       await finish(data);
     } catch (e) {
-      setError(errorMessage(e, 'Erreur lors de la connexion. Veuillez réessayer.'));
+      setError(errorMessage(e, t('auth.loginError')));
     } finally {
       setLoading(false);
     }
@@ -47,27 +49,27 @@ export default function Login() {
     try {
       await finish(await googleLogin(idToken));
     } catch (e) {
-      setError(errorMessage(e, 'Erreur lors de la connexion Google. Veuillez réessayer.'));
+      setError(errorMessage(e, t('google.loginError')));
     } finally {
       setGoogleLoading(false);
     }
   };
 
   return (
-    <AuthScreen subtitle="Connectez-vous à votre compte">
-      <AuthNotice message={reset === '1' ? 'Mot de passe mis à jour. Vous pouvez maintenant vous connecter.' : ''} />
-      <AuthError title="Erreur de connexion" message={error} />
-      <AuthInput value={email} onChangeText={setEmail} placeholder="Email" keyboardType="email-address" autoComplete="email" editable={!loading} />
-      <AuthInput value={password} onChangeText={setPassword} placeholder="Mot de passe" secure autoComplete="password" editable={!loading} onSubmitEditing={submit} style={{ marginBottom: 12 }} />
+    <AuthScreen subtitle={t('auth.loginSubtitle')}>
+      <AuthNotice message={reset === '1' ? t('auth.resetDone') : ''} />
+      <AuthError title={t('auth.loginErrorTitle')} message={error} />
+      <AuthInput value={email} onChangeText={setEmail} placeholder={t('auth.emailPh')} keyboardType="email-address" autoComplete="email" editable={!loading} />
+      <AuthInput value={password} onChangeText={setPassword} placeholder={t('auth.passwordPh')} secure autoComplete="password" editable={!loading} onSubmitEditing={submit} style={{ marginBottom: 12 }} />
       <View style={{ alignItems: 'flex-end', marginBottom: 20 }}>
-        <Link href="/forgot-password" style={{ color: '#3b82f6', fontSize: 14 }}>Mot de passe oublié ?</Link>
+        <Link href="/forgot-password" style={{ color: '#3b82f6', fontSize: 14 }}>{t('auth.forgot')}</Link>
       </View>
-      <AuthButton title="Se connecter" loading={loading} onPress={submit} />
+      <AuthButton title={t('auth.loginBtn')} loading={loading} onPress={submit} />
       <AuthDivider />
       <GoogleButton onIdToken={handleGoogleToken} onError={setError} disabled={loading || googleLoading} />
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 32 }}>
-        <Text style={{ color: '#94a3b8', fontSize: 14 }}>Pas encore de compte ?</Text>
-        <Link href="/signup" replace style={{ color: '#3b82f6', fontWeight: '600', fontSize: 14 }}>S'inscrire</Link>
+        <Text style={{ color: '#94a3b8', fontSize: 14 }}>{t('auth.noAccount')}</Text>
+        <Link href="/signup" replace style={{ color: '#3b82f6', fontWeight: '600', fontSize: 14 }}>{t('auth.signupLink')}</Link>
       </View>
     </AuthScreen>
   );

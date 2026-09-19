@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { KEYS, getJSON, removeItems, setItem, setJSON } from '../lib/storage';
 import { onAuthLogout } from '../lib/api';
+import i18n from '../lib/i18n';
 
 const ShopContext = createContext(null);
 
@@ -48,7 +49,7 @@ export const ShopProvider = ({ children }) => {
   const addToCart = useCallback((product, quantity = 1) => {
     const item = {
       id: String(product.id || product._id),
-      name: product.name || 'Produit sans nom',
+      name: product.name || i18n.t('common.unnamedProduct'),
       price: parseFloat(product.price) || 0,
       image: product.image || product.images?.[0]?.url || '',
       category: product.category || '',

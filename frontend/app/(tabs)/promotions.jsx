@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { useShop } from '../../context/ShopContext';
 import CountdownTimer from '../../components/CountdownTimer';
 import Footer from '../../components/Footer';
@@ -15,6 +16,7 @@ import { fetchBundles, fetchProducts } from '../../lib/services';
 const dt = (n) => `${Number(n || 0).toLocaleString('en-US')} DT`;
 
 const ProductCardPromo = ({ p, width, onAdd }) => {
+  const { t } = useTranslation();
   const router = useRouter();
   const [added, setAdded] = useState(false);
   const discount = Math.round(100 - (p.price / p.compareAtPrice) * 100);
@@ -43,7 +45,7 @@ const ProductCardPromo = ({ p, width, onAdd }) => {
         </View>
         <View style={{ flexDirection: 'row', gap: 8, paddingTop: 8 }}>
           <Pressable style={[styles.btn, styles.ghost, { flex: 1 }]} onPress={() => router.push(`/product/${p._id}`)}>
-            <Text style={styles.btnText}>Voir</Text>
+            <Text style={styles.btnText}>{t('promo.view')}</Text>
           </Pressable>
           <Pressable
             disabled={!p.stock}
@@ -52,7 +54,7 @@ const ProductCardPromo = ({ p, width, onAdd }) => {
           >
             <LinearGradient colors={['#dc2626', '#f97316']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.btn}>
               <Ionicons name={added ? 'checkmark' : 'cart-outline'} size={14} color="#fff" />
-              <Text style={styles.btnText}>{added ? 'Ajouté' : 'Ajouter'}</Text>
+              <Text style={styles.btnText}>{added ? t('promo.added') : t('promo.add')}</Text>
             </LinearGradient>
           </Pressable>
         </View>
@@ -62,6 +64,7 @@ const ProductCardPromo = ({ p, width, onAdd }) => {
 };
 
 export default function Promotions() {
+  const { t } = useTranslation();
   const { addToCart } = useShop();
   const { isWide, isMedium, width } = useLayout();
   const [gridW, onGridLayout] = useMeasuredWidth(Math.max(0, Math.min(width, 1280) - 48 - 20));
@@ -93,7 +96,7 @@ export default function Promotions() {
   const handleAddToCart = (p) => {
     if (!p.stock) return;
     addToCart({ id: p._id, name: p.name, price: p.price, image: productImage(p), category: p.category, brand: p.brand }, 1);
-    flash(`${p.name} ajouté au panier`);
+    flash(t('promo.addedToCart', { name: p.name }));
   };
 
   // Ajoute chaque produit du pack, prix réparti proportionnellement pour que le total corresponde au prix du pack.
@@ -104,14 +107,14 @@ export default function Promotions() {
       addToCart(
         {
           id: product._id,
-          name: `${product.name} (Pack ${bundle.name})`,
+          name: t('promo.packLabel', { name: product.name, pack: bundle.name }),
           price: Math.round(product.price * ratio * 100) / 100,
           image: productImage(product),
         },
         quantity
       );
     });
-    flash(`Pack "${bundle.name}" ajouté au panier`);
+    flash(t('promo.packAdded', { name: bundle.name }));
   };
 
   const cols4 = isWide ? 4 : isMedium ? 2 : 1;
@@ -125,10 +128,10 @@ export default function Promotions() {
         <View style={{ alignItems: 'center', marginBottom: 48 }}>
           <View style={styles.tag}>
             <Ionicons name="pricetag-outline" size={16} color="#f87171" />
-            <Text style={{ color: '#f87171', fontWeight: '500', fontSize: 14 }}>Offres en cours</Text>
+            <Text style={{ color: '#f87171', fontWeight: '500', fontSize: 14 }}>{t('promo.badge')}</Text>
           </View>
-          <GradientText align="center" colors={['#f87171', '#f97316']} style={styles.title}>Promotions</GradientText>
-          <Text style={{ color: '#9ca3af' }}>Profitez de nos réductions tant qu'elles durent</Text>
+          <GradientText align="center" colors={['#f87171', '#f97316']} style={styles.title}>{t('promo.title')}</GradientText>
+          <Text style={{ color: '#9ca3af' }}>{t('promo.subtitle')}</Text>
         </View>
 
         {notice ? (
@@ -141,10 +144,10 @@ export default function Promotions() {
           </View>
         ) : products.length === 0 && bundles.length === 0 ? (
           <View style={{ alignItems: 'center', paddingVertical: 96 }}>
-            <Text style={{ color: '#d1d5db', fontSize: 24, marginBottom: 16, textAlign: 'center' }}>Aucune promotion active pour le moment</Text>
+            <Text style={{ color: '#d1d5db', fontSize: 24, marginBottom: 16, textAlign: 'center' }}>{t('promo.none')}</Text>
             <Pressable onPress={() => router.navigate('/shop')}>
               <LinearGradient colors={['#2563eb', '#9333ea']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 32, paddingVertical: 13, borderRadius: 12 }}>
-                <Text style={{ color: '#fff', fontWeight: '500' }}>Voir la boutique</Text>
+                <Text style={{ color: '#fff', fontWeight: '500' }}>{t('promo.viewShop')}</Text>
               </LinearGradient>
             </Pressable>
           </View>
@@ -154,7 +157,7 @@ export default function Promotions() {
               <View style={{ marginBottom: 64 }}>
                 <View style={styles.h2Row}>
                   <Ionicons name="pricetag-outline" size={24} color="#f87171" />
-                  <Text style={styles.h2}>Ventes flash</Text>
+                  <Text style={styles.h2}>{t('promo.flash')}</Text>
                 </View>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 24 }}>
                   {products.map((p) => <ProductCardPromo key={p._id} p={p} width={w4} onAdd={handleAddToCart} />)}
@@ -166,7 +169,7 @@ export default function Promotions() {
               <View>
                 <View style={styles.h2Row}>
                   <Ionicons name="cube-outline" size={24} color="#c084fc" />
-                  <Text style={styles.h2}>Packs sportifs</Text>
+                  <Text style={styles.h2}>{t('promo.bundles')}</Text>
                 </View>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 24 }}>
                   {bundles.map((bundle) => (
@@ -202,7 +205,7 @@ export default function Promotions() {
                       <Pressable onPress={() => handleAddBundle(bundle)}>
                         <LinearGradient colors={['#9333ea', '#2563eb']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.btn, { paddingVertical: 13, borderRadius: 12 }]}>
                           <Ionicons name="cart-outline" size={16} color="#fff" />
-                          <Text style={[styles.btnText, { fontWeight: '500' }]}>Ajouter le pack au panier</Text>
+                          <Text style={[styles.btnText, { fontWeight: '500' }]}>{t('promo.addBundle')}</Text>
                         </LinearGradient>
                       </Pressable>
                     </View>

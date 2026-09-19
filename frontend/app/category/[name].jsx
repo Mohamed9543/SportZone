@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { useShop } from '../../context/ShopContext';
 import Footer from '../../components/Footer';
 import { Container, cellWidth, useLayout, useMeasuredWidth } from '../../components/Layout';
@@ -20,13 +21,14 @@ const CATEGORY_CONFIG = {
 };
 
 const SORTS = [
-  ['', 'Trier par : pertinence'], ['price-asc', 'Prix croissant'], ['price-desc', 'Prix décroissant'],
-  ['rating', 'Meilleures notes'], ['newest', 'Plus récent'], ['bestselling', 'Meilleures ventes'],
+  ['', 'shop.sortRelevance'], ['price-asc', 'shop.sortPriceAsc'], ['price-desc', 'shop.sortPriceDesc'],
+  ['rating', 'shop.sortRating'], ['newest', 'shop.sortNewest'], ['bestselling', 'shop.sortBestselling'],
 ];
 
 const dt = (n) => `${Number(n || 0).toLocaleString('en-US')} DT`;
 
 const Card = ({ product, width, onAdd }) => {
+  const { t } = useTranslation();
   const router = useRouter();
   const stock = product.stock || 0;
   return (
@@ -34,10 +36,10 @@ const Card = ({ product, width, onAdd }) => {
       <Pressable onPress={() => router.push(`/product/${product._id}`)}>
         <Image source={{ uri: productImage(product) }} style={{ width: '100%', height: 192 }} contentFit="cover" />
         {product.isFeatured && (
-          <View style={[styles.pill, { left: 12, backgroundColor: '#ef4444' }]}><Text style={styles.pillText}>POPULAIRE</Text></View>
+          <View style={[styles.pill, { left: 12, backgroundColor: '#ef4444' }]}><Text style={styles.pillText}>{t('catp.popularBadge')}</Text></View>
         )}
         <View style={[styles.pill, { right: 12, backgroundColor: stock > 0 ? '#22c55e' : '#ef4444' }]}>
-          <Text style={styles.pillText}>{stock > 0 ? 'EN STOCK' : 'RUPTURE'}</Text>
+          <Text style={styles.pillText}>{stock > 0 ? t('catp.inStockBadge') : t('catp.soldOutBadge')}</Text>
         </View>
       </Pressable>
       <View style={{ padding: 20 }}>
@@ -54,17 +56,17 @@ const Card = ({ product, width, onAdd }) => {
             {stock === 0 ? (
               <View style={[styles.btn, { backgroundColor: '#374151' }]}>
                 <Ionicons name="cart-outline" size={16} color="#6b7280" />
-                <Text style={[styles.btnText, { color: '#6b7280' }]}>Ajouter</Text>
+                <Text style={[styles.btnText, { color: '#6b7280' }]}>{t('promo.add')}</Text>
               </View>
             ) : (
               <LinearGradient colors={['#3b82f6', '#9333ea']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.btn}>
                 <Ionicons name="cart-outline" size={16} color="#fff" />
-                <Text style={styles.btnText}>Ajouter</Text>
+                <Text style={styles.btnText}>{t('promo.add')}</Text>
               </LinearGradient>
             )}
           </Pressable>
           <Pressable onPress={() => router.push(`/product/${product._id}`)} style={styles.view}>
-            <Text style={{ color: '#d1d5db', fontSize: 14 }}>Voir</Text>
+            <Text style={{ color: '#d1d5db', fontSize: 14 }}>{t('promo.view')}</Text>
           </Pressable>
         </View>
       </View>
@@ -89,12 +91,15 @@ const Row = ({ title, icon, products, width, gridW, onAdd, emptyText, cols }) =>
 );
 
 export default function CategoryPage() {
+  const { t } = useTranslation();
   const { name } = useLocalSearchParams();
   const router = useRouter();
   const { addToCart } = useShop();
   const { isWide, isMedium, width } = useLayout();
   const [gridW, onGridLayout] = useMeasuredWidth(Math.max(0, Math.min(width, 1280) - 48 - 20));
-  const config = CATEGORY_CONFIG[name] || CATEGORY_CONFIG.Musculation;
+  const baseConfig = CATEGORY_CONFIG[name] || CATEGORY_CONFIG.Musculation;
+  const catKey = CATEGORY_CONFIG[name] ? name : 'Musculation';
+  const config = { ...baseConfig, title: t(`cat.${catKey}.title`), description: t(`cat.${catKey}.desc`) };
 
   const [loading, setLoading] = useState(true);
   const [popular, setPopular] = useState([]);
@@ -120,7 +125,7 @@ export default function CategoryPage() {
       setFiltered(f.products || []);
       setTotal(f.total || 0);
     } catch {
-      setNotice('Impossible de charger les produits');
+      setNotice(t('shop.loadError'));
     } finally {
       setLoading(false);
     }
@@ -131,7 +136,7 @@ export default function CategoryPage() {
   const handleAdd = (product) => {
     if (!product.stock) return;
     addToCart({ id: product._id, name: product.name, price: product.price, image: productImage(product), category: product.category, brand: product.brand }, 1);
-    setNotice(`${product.name} ajouté au panier`);
+    setNotice(t('promo.addedToCart', { name: product.name }));
     setTimeout(() => setNotice(''), 2500);
   };
 
@@ -150,7 +155,7 @@ export default function CategoryPage() {
         <Container>
           <Pressable onPress={() => router.navigate('/')} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 24 }}>
             <Ionicons name="arrow-back" size={20} color="rgba(255,255,255,0.8)" />
-            <Text style={{ color: 'rgba(255,255,255,0.8)' }}>Retour à l'accueil</Text>
+            <Text style={{ color: 'rgba(255,255,255,0.8)' }}>{t('catp.backHome')}</Text>
           </Pressable>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 16 }}>
             <Text style={{ fontSize: 36 }}>{config.icon}</Text>
@@ -158,9 +163,9 @@ export default function CategoryPage() {
           </View>
           <Text style={{ color: 'rgba(255,255,255,0.8)', fontSize: 18, maxWidth: 672, marginBottom: 24 }}>{config.description}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>
-            <View style={styles.stat}><Text style={{ color: '#fff' }}><Text style={{ fontWeight: '600' }}>{total}</Text> produit{total > 1 ? 's' : ''}</Text></View>
-            <View style={styles.stat}><Ionicons name="car-outline" size={16} color="#fff" /><Text style={{ color: '#fff' }}>Livraison gratuite dès 100 DT</Text></View>
-            <View style={styles.stat}><Ionicons name="shield-outline" size={16} color="#fff" /><Text style={{ color: '#fff' }}>Garantie qualité</Text></View>
+            <View style={styles.stat}><Text style={{ color: '#fff' }}>{t('catp.count', { count: total })}</Text></View>
+            <View style={styles.stat}><Ionicons name="car-outline" size={16} color="#fff" /><Text style={{ color: '#fff' }}>{t('catp.freeDelivery')}</Text></View>
+            <View style={styles.stat}><Ionicons name="shield-outline" size={16} color="#fff" /><Text style={{ color: '#fff' }}>{t('catp.quality')}</Text></View>
           </View>
         </Container>
       </LinearGradient>
@@ -171,30 +176,30 @@ export default function CategoryPage() {
           <View style={{ height: 256, alignItems: 'center', justifyContent: 'center' }}><View style={styles.spinner} /></View>
         ) : (
           <View onLayout={onGridLayout}>
-            <Row title="Produits populaires" icon="star-outline" products={popular} width={cw} onAdd={handleAdd} emptyText="Aucun produit populaire pour le moment." />
-            <Row title="Nouveautés" icon="sparkles-outline" products={newest} width={cw} onAdd={handleAdd} emptyText="Aucune nouveauté pour le moment." />
+            <Row title={t('catp.popular')} icon="star-outline" products={popular} width={cw} onAdd={handleAdd} emptyText={t('catp.noPopular')} />
+            <Row title={t('catp.news')} icon="sparkles-outline" products={newest} width={cw} onAdd={handleAdd} emptyText={t('catp.noNews')} />
 
             {/* Filtres */}
             <View style={styles.filters}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 8 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <Ionicons name="filter-outline" size={20} color="#fff" />
-                  <Text style={{ color: '#fff', fontSize: 18, fontWeight: '700' }}>Tous les produits {config.title}</Text>
+                  <Text style={{ color: '#fff', fontSize: 18, fontWeight: '700' }}>{t('catp.allProducts', { title: config.title })}</Text>
                 </View>
-                <Pressable onPress={reset}><Text style={{ color: '#60a5fa', fontSize: 14 }}>Réinitialiser</Text></Pressable>
+                <Pressable onPress={reset}><Text style={{ color: '#60a5fa', fontSize: 14 }}>{t('shop.reset')}</Text></Pressable>
               </View>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
-                {chip('Tout', !subcategory, () => setSubcategory(''))}
-                {config.subcategories.map((s) => chip(s, subcategory === s, () => setSubcategory(s)))}
+                {chip(t('catp.all'), !subcategory, () => setSubcategory(''))}
+                {config.subcategories.map((s) => chip(t(`subcat.${s}`, { defaultValue: s }), subcategory === s, () => setSubcategory(s), s))}
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
                 <Pressable onPress={() => setSortOpen(true)} style={styles.select}>
-                  <Text style={{ color: '#fff', fontSize: 14 }}>{(SORTS.find(([v]) => v === sortBy) || SORTS[0])[1]}</Text>
+                  <Text style={{ color: '#fff', fontSize: 14 }}>{t((SORTS.find(([v]) => v === sortBy) || SORTS[0])[1])}</Text>
                   <Ionicons name="chevron-down" size={14} color="#9ca3af" />
                 </Pressable>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <Switch value={inStockOnly} onValueChange={setInStockOnly} trackColor={{ true: '#2563eb', false: '#374151' }} />
-                  <Text style={{ color: '#d1d5db', fontSize: 14 }}>En stock seulement</Text>
+                  <Text style={{ color: '#d1d5db', fontSize: 14 }}>{t('catp.inStockOnly')}</Text>
                 </View>
               </View>
             </View>
@@ -206,18 +211,18 @@ export default function CategoryPage() {
             ) : (
               <View style={styles.empty}>
                 <Ionicons name="cube-outline" size={40} color="#9ca3af" style={{ marginBottom: 16 }} />
-                <Text style={{ color: '#fff', fontSize: 20, fontWeight: '700', marginBottom: 8 }}>Aucun produit trouvé</Text>
-                <Text style={{ color: '#d1d5db', marginBottom: 24, textAlign: 'center' }}>Essayez de modifier vos filtres ou explorez toute la boutique.</Text>
+                <Text style={{ color: '#fff', fontSize: 20, fontWeight: '700', marginBottom: 8 }}>{t('catp.noProducts')}</Text>
+                <Text style={{ color: '#d1d5db', marginBottom: 24, textAlign: 'center' }}>{t('catp.tryFilters')}</Text>
                 <Pressable onPress={() => router.navigate('/shop')}>
                   <LinearGradient colors={['#3b82f6', '#9333ea']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ paddingHorizontal: 24, paddingVertical: 13, borderRadius: 12 }}>
-                    <Text style={{ color: '#fff', fontWeight: '600' }}>Voir toute la boutique</Text>
+                    <Text style={{ color: '#fff', fontWeight: '600' }}>{t('catp.viewAll')}</Text>
                   </LinearGradient>
                 </Pressable>
               </View>
             )}
 
             {popular.length > 0 && (
-              <Row title="Complétez votre équipement" icon="trending-up-outline" products={[...popular].reverse()} width={cw} onAdd={handleAdd} emptyText="" />
+              <Row title={t('pd.completeGear')} icon="trending-up-outline" products={[...popular].reverse()} width={cw} onAdd={handleAdd} emptyText="" />
             )}
           </View>
         )}
@@ -229,7 +234,7 @@ export default function CategoryPage() {
           <View style={styles.sortBox}>
             {SORTS.map(([v, label]) => (
               <Pressable key={v || 'rel'} onPress={() => { setSortBy(v); setSortOpen(false); }} style={{ paddingHorizontal: 20, paddingVertical: 14 }}>
-                <Text style={{ color: v === sortBy ? '#60a5fa' : '#fff', fontSize: 16 }}>{label}</Text>
+                <Text style={{ color: v === sortBy ? '#60a5fa' : '#fff', fontSize: 16 }}>{t(label)}</Text>
               </Pressable>
             ))}
           </View>

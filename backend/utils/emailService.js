@@ -141,20 +141,25 @@ const sendPasswordResetOtpEmail = async (user, otp, minutes = 10) => {
   const html = otpEmailHtml(user.firstName, otp, minutes);
   const text = `Bonjour${user.firstName ? ` ${user.firstName}` : ''},\n\nVotre code de vérification SportZone : ${otp}\nIl expire dans ${minutes} minutes.\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez cet email.\n\nL'équipe SportZone`;
 
-  if (!process.env.RESEND_API_KEY) {
-    console.warn('⚠️  RESEND_API_KEY absent : email OTP non envoyé.');
-    // En développement uniquement, le code est affiché dans la console du backend pour pouvoir tester le flux.
-    if (process.env.NODE_ENV === 'development') console.log(`🔑 [DEV] Code OTP pour ${user.email} : ${otp}`);
-    return false;
+  // 1) Resend (clé serveur)  2) sinon SMTP via nodemailer (ex. Gmail + mot de passe d'application)  3) sinon rien (dev : code en console)
+  if (process.env.RESEND_API_KEY) {
+    try {
+      await sendViaResend({ to: user.email, subject, html, text });
+      return true;
+    } catch (error) {
+      console.error('Erreur envoi OTP (Resend):', error.message);
+      return false;
+    }
   }
 
-  try {
-    await sendViaResend({ to: user.email, subject, html, text });
-    return true;
-  } catch (error) {
-    console.error('Erreur envoi OTP (Resend):', error.message);
-    return false;
+  if (process.env.EMAIL_HOST && process.env.EMAIL_USER && process.env.EMAIL_PASS) {
+    return sendEmail({ email: user.email, subject, html });
   }
+
+  console.warn('⚠️  Aucun service email configuré (RESEND_API_KEY ou EMAIL_HOST/EMAIL_USER/EMAIL_PASS) : email OTP non envoyé.');
+  // En développement uniquement, le code est affiché dans la console du backend pour pouvoir tester le flux.
+  if (process.env.NODE_ENV === 'development') console.log(`🔑 [DEV] Code OTP pour ${user.email} : ${otp}`);
+  return false;
 };
 
 module.exports = {

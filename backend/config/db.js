@@ -1,4 +1,17 @@
+const dns = require('dns');
 const mongoose = require('mongoose');
+
+// Sur certains postes Windows, le résolveur DNS de Node refuse les requêtes SRV
+// (erreur "querySrv ECONNREFUSED") utilisées par les URI mongodb+srv:// d'Atlas.
+// On passe alors par des DNS publics pour résoudre le cluster.
+// DNS_SERVERS (liste séparée par des virgules) permet de changer ce choix.
+if ((process.env.MONGODB_URI || '').startsWith('mongodb+srv://')) {
+  const servers = (process.env.DNS_SERVERS || '8.8.8.8,1.1.1.1')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (servers.length) dns.setServers(servers);
+}
 
 const connectDB = async () => {
   try {
